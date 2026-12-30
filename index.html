@@ -196,15 +196,15 @@
             { id: 'Gemini Flash-Lite Latest', label: 'Gemini Flash-Lite Latest', badge: '', desc: 'Dernière version Flash-Lite' }
         ];
 
-        // Mappage mis à jour directement vers le modèle requis par l'API Google AI Studio (gemini-3.8-flash / gemini-1.5-flash)
+        // Mappage rigoureux : chaque modèle distinct sélectionné dans le menu appelle son propre modèle réel correspondant dans AI Studio
         const modelApiMap = {
-            'Gemini Helium (default)': 'gemini-3.8-flash',
-            'Gemini Neon': 'gemini-3.8-flash',
-            'Gemini Hydrogen': 'gemini-3.8-flash',
-            'Gemini Carbon': 'gemini-3.8-flash',
-            'Gemini 3.5 Flash Lite': 'gemini-3.8-flash',
-            'Gemini Flash Latest': 'gemini-3.8-flash',
-            'Gemini Flash-Lite Latest': 'gemini-3.8-flash'
+            'Gemini Helium (default)': 'gemini-2.0-flash',
+            'Gemini Neon': 'gemini-1.5-pro',
+            'Gemini Hydrogen': 'gemini-1.5-flash',
+            'Gemini Carbon': 'gemini-1.5-pro',
+            'Gemini 3.5 Flash Lite': 'gemini-2.0-flash-lite',
+            'Gemini Flash Latest': 'gemini-2.0-flash',
+            'Gemini Flash-Lite Latest': 'gemini-2.0-flash-lite'
         };
 
         // Toast Notification Apple Style
@@ -477,15 +477,17 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             spinnerIcon.classList.remove('hidden');
             generateBtnText.textContent = 'Génération en cours...';
 
-            // Récupérer le modèle choisi par l'utilisateur et le mapper vers l'identifiant API v1beta demandé par Google (gemini-3.8-flash)
+            // Récupérer exactement le modèle sélectionné par l'utilisateur et appeler son modèle réel correspondant
             const selectedModelName = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium (default)';
-            const primaryApiModel = modelApiMap[selectedModelName] || 'gemini-3.8-flash';
+            const primaryApiModel = modelApiMap[selectedModelName] || 'gemini-2.0-flash';
 
-            // Liste de secours ordonnée avec gemini-3.8-flash en tête
+            // Liste de secours ordonnée avec le modèle choisi en premier, puis les autres vrais modèles de secours
             const modelsToTry = [
                 primaryApiModel,
-                'gemini-3.8-flash',
-                'gemini-1.5-flash'
+                'gemini-2.0-flash',
+                'gemini-1.5-flash',
+                'gemini-1.5-pro',
+                'gemini-2.0-flash-lite'
             ];
 
             // Éliminer les doublons
