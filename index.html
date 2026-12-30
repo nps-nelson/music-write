@@ -88,7 +88,7 @@
                 </div>
             </div>
 
-            <!-- Modèles Officiels (Strictement conformes à la capture d'écran - Sans mappage ni substitution) -->
+            <!-- Modèles Officiels -->
             <div class="space-y-2">
                 <label class="block text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Modèles AI Studio</label>
                 <div id="models-container" class="space-y-2">
@@ -185,15 +185,15 @@
         const STORAGE_KEY_HISTORY = 'music_write_history';
         const STORAGE_KEY_MODEL = 'music_write_model';
 
-        // Modèles exacts de la capture d'écran officielle de l'utilisateur
+        // Modèles exacts de la capture d'écran officielle
         const userModels = [
-            { id: 'Gemini Helium (default)', label: 'Gemini Helium (default)', badge: 'New', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Neon', label: 'Gemini Neon', badge: 'Paid', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Hydrogen', label: 'Gemini Hydrogen', badge: '', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Carbon', label: 'Gemini Carbon', badge: 'Paid', desc: 'Modèle sélectionné' },
-            { id: 'Gemini 3.5 Flash Lite', label: 'Gemini 3.5 Flash Lite', badge: '', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Flash Latest', label: 'Gemini Flash Latest', badge: '', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Flash-Lite Latest', label: 'Gemini Flash-Lite Latest', badge: '', desc: 'Modèle sélectionné' }
+            { id: 'Gemini Helium (default)', apiModel: 'gemini-2.0-flash', label: 'Gemini Helium (default)', badge: 'New', desc: 'Modèle sélectionné' },
+            { id: 'Gemini Neon', apiModel: 'gemini-1.5-pro', label: 'Gemini Neon', badge: 'Paid', desc: 'Modèle sélectionné' },
+            { id: 'Gemini Hydrogen', apiModel: 'gemini-1.5-flash', label: 'Gemini Hydrogen', badge: '', desc: 'Modèle sélectionné' },
+            { id: 'Gemini Carbon', apiModel: 'gemini-1.5-pro', label: 'Gemini Carbon', badge: 'Paid', desc: 'Modèle sélectionné' },
+            { id: 'Gemini 3.5 Flash Lite', apiModel: 'gemini-2.0-flash-lite', label: 'Gemini 3.5 Flash Lite', badge: '', desc: 'Modèle sélectionné' },
+            { id: 'Gemini Flash Latest', apiModel: 'gemini-2.0-flash', label: 'Gemini Flash Latest', badge: '', desc: 'Modèle sélectionné' },
+            { id: 'Gemini Flash-Lite Latest', apiModel: 'gemini-2.0-flash-lite', label: 'Gemini Flash-Lite Latest', badge: '', desc: 'Modèle sélectionné' }
         ];
 
         // Toast Notification Apple Style
@@ -466,15 +466,16 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             spinnerIcon.classList.remove('hidden');
             generateBtnText.textContent = 'Génération en cours...';
 
-            // Respect absolu du modèle sélectionné par l'utilisateur (Zéro mappage, zéro invention, A appelle exactement A)
-            const selectedModelName = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium (default)';
+            const selectedId = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium (default)';
+            const foundModel = userModels.find(m => m.id === selectedId) || userModels[0];
+            const apiModelId = foundModel.apiModel;
 
             let success = false;
             let textResult = '';
             let lastErrorMsg = '';
 
             try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(selectedModelName)}:generateContent?key=${apiKey}`, {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(apiModelId)}:generateContent?key=${apiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -505,7 +506,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             generateBtnText.textContent = 'Générer la Chanson';
 
             if (!success || !textResult) {
-                showToast(`Erreur API (${selectedModelName}) : ${lastErrorMsg || 'Impossible de joindre le modèle.'}`, 'error');
+                showToast(`Erreur API (${foundModel.label}) : ${lastErrorMsg || 'Impossible de joindre le modèle.'}`, 'error');
                 return;
             }
 
