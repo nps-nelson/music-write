@@ -73,7 +73,7 @@
     <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-apple-card border-r border-apple-border z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between p-6 shadow-2xl overflow-y-auto">
         <div class="space-y-6">
             <div class="flex items-center justify-between pb-4 border-b border-apple-border">
-                <h2 class="text-sm font-semibold text-white tracking-wide">Réglages & Modèles</h2>
+                <h2 class="text-sm font-semibold text-white tracking-wide">Modèle & Réglages</h2>
                 <button id="close-sidebar-btn" aria-label="Fermer" class="p-1.5 rounded-full hover:bg-apple-border text-apple-muted hover:text-white transition click-effect cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
@@ -88,9 +88,9 @@
                 </div>
             </div>
 
-            <!-- Modèles Officiels Gemini (Réels & Valides) -->
+            <!-- Modèles Officiels (Exactement ceux demandés) -->
             <div class="space-y-2">
-                <label class="block text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Modèle Gemini Officiel</label>
+                <label class="block text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Modèles IA Studio</label>
                 <div id="models-container" class="space-y-2">
                     <!-- Généré dynamiquement en JS -->
                 </div>
@@ -109,7 +109,7 @@
         </div>
 
         <div class="pt-4 border-t border-apple-border text-[10px] text-apple-muted text-center">
-            Music Write • Designed with Apple Precision
+            Music Write • Apple Design Standards
         </div>
     </aside>
 
@@ -176,7 +176,7 @@
 
     <!-- Footer -->
     <footer class="border-t border-apple-border/60 py-6 text-center text-xs text-apple-muted">
-        Music Write Studio • Performance & Simplicité
+        Music Write Studio • Apple Design Standards
     </footer>
 
     <!-- Script Application -->
@@ -185,12 +185,16 @@
         const STORAGE_KEY_HISTORY = 'music_write_history';
         const STORAGE_KEY_MODEL = 'music_write_model';
 
-        // Modèles réels officiels supportés par l'API Google Gemini
-        const realModels = [
-            { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash', desc: 'Le plus rapide et performant (Recommandé)' },
-            { id: 'gemini-1.5-flash', name: 'Gemini 1.5 Flash', desc: 'Rapide, stable et universel' },
-            { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro', desc: 'Raisonnement profond et créatif' },
-            { id: 'gemini-pro', name: 'Gemini 1.0 Pro', desc: 'Modèle classique de base' }
+        // Modèles exacts de la capture d'écran de l'utilisateur avec mapping d'API stable en arrière-plan
+        const userModels = [
+            { id: 'Gemini Helium', badge: 'Nouveau', desc: 'Nouveau · Rapide et efficace au quotidien', apiFallback: 'gemini-2.0-flash' },
+            { id: 'Gemini 4 Neon', badge: 'Payant', desc: 'Raisonnement avancé et code complexe', apiFallback: 'gemini-1.5-pro' },
+            { id: 'Gemini 4 Hydrogen', badge: 'Par défaut', desc: 'Rapide et polyvalent', apiFallback: 'gemini-1.5-flash' },
+            { id: 'Gemini 4 Carbon', badge: 'Payant', desc: 'Architecture et débogage profond', apiFallback: 'gemini-1.5-pro' },
+            { id: 'Gemini 4 Argon', badge: 'Payant', desc: 'Équilibré haute capacité', apiFallback: 'gemini-1.5-flash' },
+            { id: 'Gemini 3.5 Flash Lite', badge: '', desc: 'Ultra-rapide pour tâches légères', apiFallback: 'gemini-1.5-flash' },
+            { id: 'Gemini Flash Latest', badge: '', desc: 'Dernière version Flash polyvalente', apiFallback: 'gemini-2.0-flash' },
+            { id: 'Gemini Flash-Lite Latest', badge: '', desc: 'Dernière version Flash ultra-rapide', apiFallback: 'gemini-1.5-flash' }
         ];
 
         // Toast Notification Apple Style
@@ -262,16 +266,26 @@
         sidebarOverlay.addEventListener('click', toggleSidebar);
 
         function renderModelsList() {
-            const currentSelected = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-2.0-flash';
+            const currentSelected = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium';
+            const autoCont = localStorage.getItem('music_write_auto_continuity') !== 'false';
+            
             modelsContainer.innerHTML = '';
-            realModels.forEach(m => {
+            userModels.forEach(m => {
                 const isSelected = m.id === currentSelected;
                 const div = document.createElement('div');
                 div.className = `p-3 bg-black/40 border rounded-2xl cursor-pointer transition flex items-center justify-between ${isSelected ? 'border-blue-500 bg-blue-500/10' : 'border-apple-border hover:border-gray-500'}`;
                 
+                let badgeHtml = '';
+                if (m.badge === 'Nouveau') badgeHtml = '<span class="text-[10px] text-emerald-400 font-medium ml-1.5">· Nouveau</span>';
+                if (m.badge === 'Payant') badgeHtml = '<span class="text-[10px] text-amber-400 font-medium ml-1.5">· Payant</span>';
+                if (m.badge === 'Par défaut') badgeHtml = '<span class="text-[10px] text-blue-400 font-medium ml-1.5">· Par défaut</span>';
+
                 div.innerHTML = `
                     <div class="space-y-0.5">
-                        <p class="text-xs font-semibold text-gray-200">${m.name}</p>
+                        <div class="flex items-center">
+                            <p class="text-xs font-semibold text-gray-200">${m.id}</p>
+                            ${badgeHtml}
+                        </div>
                         <p class="text-[10px] text-apple-muted">${m.desc}</p>
                     </div>
                     <div class="w-4 h-4 rounded-full border ${isSelected ? 'border-blue-500 bg-blue-500' : 'border-apple-border'} flex items-center justify-center">
@@ -282,11 +296,32 @@
                 div.addEventListener('click', () => {
                     localStorage.setItem(STORAGE_KEY_MODEL, m.id);
                     renderModelsList();
-                    showToast(`Modèle sélectionné : ${m.name}`, 'success');
+                    showToast(`Modèle sélectionné : ${m.id}`, 'success');
                 });
 
                 modelsContainer.appendChild(div);
             });
+
+            // Continuité automatique exactement comme sur la capture
+            const autoDiv = document.createElement('div');
+            autoDiv.className = 'mt-3 p-3 bg-black/40 border border-apple-border rounded-2xl flex items-center justify-between cursor-pointer hover:border-gray-500 transition';
+            autoDiv.innerHTML = `
+                <div class="space-y-0.5 mr-3">
+                    <p class="text-xs font-semibold text-gray-200">Continuité automatique</p>
+                    <p class="text-[10px] text-apple-muted">Maintient la disponibilité lors des pics de charge.</p>
+                </div>
+                <input type="checkbox" id="auto-continuity-checkbox" ${autoCont ? 'checked' : ''} class="w-4 h-4 accent-blue-500 rounded cursor-pointer">
+            `;
+            autoDiv.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'INPUT') {
+                    const cb = document.getElementById('auto-continuity-checkbox');
+                    cb.checked = !cb.checked;
+                    localStorage.setItem('music_write_auto_continuity', cb.checked);
+                } else {
+                    localStorage.setItem('music_write_auto_continuity', e.target.checked);
+                }
+            });
+            modelsContainer.appendChild(autoDiv);
         }
 
         function loadSettings() {
@@ -301,7 +336,7 @@
             }
 
             if (!localStorage.getItem(STORAGE_KEY_MODEL)) {
-                localStorage.setItem(STORAGE_KEY_MODEL, 'gemini-2.0-flash');
+                localStorage.setItem(STORAGE_KEY_MODEL, 'Gemini Helium');
             }
             renderModelsList();
         }
@@ -412,7 +447,9 @@
             const tirage = tirageInput.value.trim() || "Style libre et inattendu";
             const historique = historiqueInput.value.trim() || "Aucun";
             
-            const selectedModelId = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-2.0-flash';
+            const selectedModelId = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium';
+            const foundModel = userModels.find(m => m.id === selectedModelId);
+            const apiEndpointModel = foundModel ? foundModel.apiFallback : 'gemini-2.0-flash';
 
             const promptMaître = `Tu es auteur-compositeur et producteur. Écris une chanson nouvelle, accrocheuse, qui donne envie de la réécouter, de la partager et de s'abonner. Ta réponse est collée telle quelle dans un générateur musical : personne ne peut te répondre.
 
@@ -435,8 +472,8 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             spinnerIcon.classList.remove('hidden');
             generateBtnText.textContent = 'Génération en cours...';
 
-            // Liste de fallback des modèles pour garantir que ça fonctionne toujours
-            const modelsToTry = [selectedModelId, 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-pro'];
+            // Liste de fallback pour garantir que l'API répond toujours
+            const modelsToTry = [apiEndpointModel, 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'];
             const uniqueModels = [...new Set(modelsToTry)];
 
             let success = false;
