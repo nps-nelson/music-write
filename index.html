@@ -160,16 +160,44 @@
             </button>
         </div>
 
-        <!-- Résultat -->
-        <div id="result-container" class="hidden glass-panel border border-apple-border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-4">
+        <!-- Résultat Structuré -->
+        <div id="result-container" class="hidden glass-panel border border-apple-border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
             <div class="flex items-center justify-between pb-3 border-b border-apple-border">
                 <h3 class="text-xs font-bold text-white uppercase tracking-wider">Résultat Prêt</h3>
-                <button id="copy-result-btn" class="px-3 py-1.5 bg-apple-border/60 hover:bg-apple-border text-gray-200 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 click-effect cursor-pointer">
+                <button id="copy-result-btn" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1.5 click-effect cursor-pointer">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
                     <span id="copy-btn-text">Copier Tout</span>
                 </button>
             </div>
-            <pre id="output-box" class="bg-black/80 border border-apple-border rounded-2xl p-4 text-xs text-gray-200 font-mono-code whitespace-pre-wrap overflow-x-auto leading-relaxed"></pre>
+
+            <!-- Carte Titre -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Titre</span>
+                    <button id="copy-title-btn" class="text-[11px] text-blue-400 hover:text-blue-300 font-medium transition cursor-pointer">Copier le Titre</button>
+                </div>
+                <div id="card-title" class="bg-black/80 border border-apple-border rounded-2xl p-4 text-sm font-semibold text-white font-mono-code"></div>
+            </div>
+
+            <!-- Carte Style -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Style (Suno / Udio tags)</span>
+                    <button id="copy-style-btn" class="text-[11px] text-blue-400 hover:text-blue-300 font-medium transition cursor-pointer">Copier le Style</button>
+                </div>
+                <div id="card-style" class="bg-black/80 border border-apple-border rounded-2xl p-4 text-xs text-gray-200 font-mono-code whitespace-pre-wrap leading-relaxed"></div>
+            </div>
+
+            <!-- Carte Paroles -->
+            <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Paroles & Structure</span>
+                    <button id="copy-lyrics-btn" class="text-[11px] text-blue-400 hover:text-blue-300 font-medium transition cursor-pointer">Copier les Paroles</button>
+                </div>
+                <div id="card-lyrics" class="bg-black/80 border border-apple-border rounded-2xl p-4 text-xs text-gray-200 font-mono-code whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto"></div>
+            </div>
+
+            <textarea id="raw-output-hidden" class="hidden"></textarea>
         </div>
 
     </main>
@@ -242,9 +270,16 @@
         const generateBtnText = document.getElementById('generate-btn-text');
 
         const resultContainer = document.getElementById('result-container');
-        const outputBox = document.getElementById('output-box');
+        const cardTitle = document.getElementById('card-title');
+        const cardStyle = document.getElementById('card-style');
+        const cardLyrics = document.getElementById('card-lyrics');
+        const rawOutputHidden = document.getElementById('raw-output-hidden');
+
         const copyResultBtn = document.getElementById('copy-result-btn');
         const copyBtnText = document.getElementById('copy-btn-text');
+        const copyTitleBtn = document.getElementById('copy-title-btn');
+        const copyStyleBtn = document.getElementById('copy-style-btn');
+        const copyLyricsBtn = document.getElementById('copy-lyrics-btn');
 
         const historyList = document.getElementById('history-list');
         const clearHistoryBtn = document.getElementById('clear-history-btn');
@@ -402,7 +437,7 @@
                     <button class="text-xs text-red-400 hover:text-red-300 opacity-0 group-hover:opacity-100 transition click-effect cursor-pointer" onclick="event.stopPropagation(); deleteHistoryItem(${index})">Suppr</button>
                 `;
                 div.addEventListener('click', () => {
-                    outputBox.textContent = item.content;
+                    displayResult(item.content);
                     resultContainer.classList.remove('hidden');
                     resultContainer.scrollIntoView({ behavior: 'smooth' });
                     toggleSidebar();
@@ -428,6 +463,33 @@
 
         renderHistory();
 
+        function parseAndDisplayResult(rawText) {
+            rawOutputHidden.value = rawText;
+
+            // Extraction robuste par expressions régulières
+            let titre = "Sans Titre";
+            let style = "Style non spécifié";
+            let paroles = rawText;
+
+            const titreMatch = rawText.match(/Titre\s*:\s*([^\n\r]+)/i);
+            if (titreMatch) titre = titreMatch[1].trim();
+
+            const styleMatch = rawText.match(/Style\s*:\s*([\s\S]*?)(?=\n\s*Paroles\s*:|$)/i);
+            if (styleMatch) style = styleMatch[1].trim();
+
+            const parolesMatch = rawText.match(/Paroles\s*:\s*([\s\S]*)/i);
+            if (parolesMatch) {
+                paroles = parolesMatch[1].trim();
+            } else {
+                // Fallback si le tag "Paroles :" n'est pas strict mais que le texte est là
+                paroles = rawText;
+            }
+
+            cardTitle.textContent = titre;
+            cardStyle.textContent = style;
+            cardLyrics.textContent = paroles;
+        }
+
         generateBtn.addEventListener('click', async () => {
             const apiKey = localStorage.getItem(STORAGE_KEY_API);
             if (!apiKey) {
@@ -446,21 +508,26 @@
             const tirage = tirageInput.value.trim() || "Style libre et inattendu";
             const historique = historiqueInput.value.trim() || "Aucun";
             
-            const promptMaître = `Tu es auteur-compositeur et producteur. Écris une chanson nouvelle, accrocheuse, qui donne envie de la réécouter, de la partager et de s'abonner. Ta réponse est collée telle quelle dans un générateur musical : personne ne peut te répondre.
+            // PROMPT MAÎTRE EXTRÊMEMENT STRICT AVEC FORMAT DE SORTIE ENFORCÉ
+            const promptMaître = `RÔLE : Tu es auteur-compositeur et producteur professionnel spécialisé dans les hits viraux et l'anti-prévisibilité.
+OBJECTIF : Écris une chanson nouvelle, accrocheuse, originale, obsédante ("earworm") et conçue pour rendre le scroll impossible sur les réseaux.
 
 <demande>${demande}</demande>
 <tirage>${tirage}</tirage>
 <historique>${historique}</historique>
 
-Avant d'écrire, imagine en silence cinq concepts très différents, estime lesquels sont les plus prévisibles et développe l'un des moins prévisibles, s'il reste fort.
+INSTRUCTIONS DE CRÉATION :
+1. Imagine en silence 5 concepts très différents, écarte les plus prévisibles et retiens le plus fort, inattendu et percutant.
+2. Écarte absolument tous les thèmes, titres et structures présents dans l'historique.
 
-La demande de l'utilisateur passe avant tout. Le tirage guide ce qu'elle ne précise pas. Écarte les thèmes, titres, images, voix et structures de l'historique.
+FORMAT DE SORTIE OBLIGATOIRE (Tu dois IMPÉRATIVEMENT respecter et remplir ce format exact, sans aucun texte introductif ni conclusion) :
 
-Niveau de détail attendu :
-- Style : un paragraphe riche (genre, BPM, tonalité, mixage, instruments, types de voix, façon de chanter, évolution jusqu'à la fin).
-- Paroles : chaque section a ses balises en anglais (voix, instruments, effets), avec les changements précis à l'intérieur, cohérents avec le style, du début à [End]. La structure est libre.
+Titre : [Nom du titre court et percutant]
 
-Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
+Style: [Paragraphe riche et détaillé : genre, BPM, tonalité, mixage, instruments, types de voix, façon de chanter, évolution jusqu'à la fin]
+
+Paroles :
+[Paroles complètes et structurées avec balises [Verse], [Pre-Chorus], [Chorus], [Bridge], [Outro], avec balises vocales et instrumentales en anglais]`;
 
             generateBtn.disabled = true;
             generateIcon.classList.add('hidden');
@@ -485,7 +552,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
                         contents: [{ parts: [{ text: promptMaître }] }],
                         generationConfig: {
                             temperature: 0.9,
-                            maxOutputTokens: 2048
+                            maxOutputTokens: 4096
                         }
                     })
                 });
@@ -497,13 +564,11 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
                 return { success: false, error: data.error?.message || response.statusText };
             };
 
-            // Appel direct avec l'identifiant exact sélectionné
             let res = await callGeminiApi(primaryModelId);
             if (res.success) {
                 success = true;
                 textResult = res.text;
             } else if (fallbackModelId) {
-                // Fallback automatique si spécifié (ex: gemini-4-argon -> gemini-4-carbon)
                 let resFallback = await callGeminiApi(fallbackModelId);
                 if (resFallback.success) {
                     success = true;
@@ -525,17 +590,18 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
                 return;
             }
 
-            outputBox.textContent = textResult.trim();
+            const cleanResult = textResult.trim();
+            parseAndDisplayResult(cleanResult);
             resultContainer.classList.remove('hidden');
             resultContainer.scrollIntoView({ behavior: 'smooth' });
 
-            const titleMatch = textResult.match(/Titre\s*:\s*(.*)/i);
+            const titleMatch = cleanResult.match(/Titre\s*:\s*([^\n\r]+)/i);
             const songTitle = titleMatch ? titleMatch[1].trim() : demande.substring(0, 30) + '...';
 
             const history = getHistory();
             history.push({
                 title: songTitle,
-                content: textResult.trim(),
+                content: cleanResult,
                 date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             });
             saveHistory(history);
@@ -543,10 +609,34 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
         });
 
         copyResultBtn.addEventListener('click', () => {
-            navigator.clipboard.writeText(outputBox.textContent).then(() => {
+            navigator.clipboard.writeText(rawOutputHidden.value).then(() => {
                 copyBtnText.textContent = 'Copié !';
-                showToast('Copié dans le presse-papier.', 'success');
+                showToast('Tout a été copié dans le presse-papier.', 'success');
                 setTimeout(() => copyBtnText.textContent = 'Copier Tout', 2000);
+            });
+        });
+
+        copyTitleBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(cardTitle.textContent).then(() => {
+                copyTitleBtn.textContent = 'Copié !';
+                showToast('Titre copié.', 'success');
+                setTimeout(() => copyTitleBtn.textContent = 'Copier le Titre', 2000);
+            });
+        });
+
+        copyStyleBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(cardStyle.textContent).then(() => {
+                copyStyleBtn.textContent = 'Copié !';
+                showToast('Style copié.', 'success');
+                setTimeout(() => copyStyleBtn.textContent = 'Copier le Style', 2000);
+            });
+        });
+
+        copyLyricsBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(cardLyrics.textContent).then(() => {
+                copyLyricsBtn.textContent = 'Copié !';
+                showToast('Paroles copiées.', 'success');
+                setTimeout(() => copyLyricsBtn.textContent = 'Copier les Paroles', 2000);
             });
         });
     </script>
