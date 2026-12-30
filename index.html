@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Music Write — Générateur de Chansons IA Anti-Prévisible</title>
+    <title>Music Write Studio — Générateur de Chansons Anti-Prévisible</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -13,9 +13,9 @@
                 extend: {
                     colors: {
                         dark: {
-                            bg: '#0a0a0c',
-                            card: '#13131a',
-                            border: '#222230',
+                            bg: '#09090b',
+                            card: '#121217',
+                            border: '#27272a',
                             accent: '#6366f1'
                         }
                     }
@@ -23,88 +23,83 @@
             }
         }
     </script>
-    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Inter', sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .font-mono-code { font-family: 'JetBrains Mono', monospace; }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0a0a0c; }
-        ::-webkit-scrollbar-thumb { background: #222230; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #3b3b52; }
-        /* Animation tactile & micro-interactions */
-        button, select, input { transition: all 0.2s ease-in-out; }
-        .click-effect:active { transform: scale(0.97); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb3:hover { background: #3f3f46; }
+        button, select, input, textarea { transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+        .click-effect:active { transform: scale(0.98); }
     </style>
 </head>
 <body class="bg-dark-bg text-gray-100 min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
 
-    <!-- Header & Menu Hamburger -->
-    <header class="border-b border-dark-border bg-dark-card/50 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+    <!-- Header Professionnel & Épuré -->
+    <header class="border-b border-dark-border bg-dark-card/80 backdrop-blur-xl sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <button id="hamburger-btn" class="p-2.5 rounded-xl bg-dark-border/50 hover:bg-dark-border text-gray-200 transition focus:outline-none click-effect shadow-md">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <button id="hamburger-btn" aria-label="Menu" class="p-2 rounded-xl bg-dark-border/50 hover:bg-dark-border text-gray-300 hover:text-white transition click-effect">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
                 </button>
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-indigo-500 animate-pulse"></span>
-                    <h1 class="text-xl font-bold tracking-tight bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Music Write</h1>
+                <div class="flex items-center space-x-2.5">
+                    <div class="w-2.5 h-2.5 rounded-full bg-indigo-500 animate-pulse"></div>
+                    <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">Music Write</h1>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
-                <span id="api-status-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/25">API Key non configurée</span>
-                <button id="open-settings-btn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition shadow-lg shadow-indigo-600/25 click-effect">
-                    Réglages & Modèles
+                <button id="open-settings-btn" class="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-dark-border/50 hover:bg-dark-border text-xs sm:text-sm font-medium text-gray-200 transition border border-dark-border click-effect">
+                    <span id="api-status-dot" class="w-2 h-2 rounded-full bg-red-500"></span>
+                    <span id="api-status-text">Réglages API</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Sidebar Menu (Drawer) inspiré des paramètres avancés -->
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-50 hidden backdrop-blur-sm transition-opacity"></div>
+    <!-- Sidebar Drawer (Paramètres & Modèles) -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/70 z-50 hidden backdrop-blur-sm transition-opacity"></div>
     <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-dark-card border-r border-dark-border z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-6 shadow-2xl overflow-y-auto">
         <div class="space-y-6">
             <div class="flex items-center justify-between pb-4 border-b border-dark-border">
-                <h2 class="text-lg font-bold text-gray-100 flex items-center gap-2">
-                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    Paramètres & Modèles
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Paramètres & Modèle
                 </h2>
-                <button id="close-sidebar-btn" class="p-2 rounded-lg hover:bg-dark-border text-gray-400 hover:text-white transition click-effect">
+                <button id="close-sidebar-btn" aria-label="Fermer" class="p-2 rounded-lg hover:bg-dark-border text-gray-400 hover:text-white transition click-effect">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
-            <!-- Configuration Clé API -->
+            <!-- Clé API Gemini -->
             <div>
                 <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Clé API Google Gemini</label>
                 <div class="space-y-2">
-                    <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 font-mono-code transition shadow-inner">
-                    <button id="save-api-key-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-medium transition shadow-md shadow-indigo-600/20 click-effect">Enregistrer la clé API</button>
+                    <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 font-mono-code transition">
+                    <button id="save-api-key-btn" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold uppercase tracking-wide transition click-effect shadow-md shadow-indigo-600/20">Enregistrer la clé</button>
                 </div>
             </div>
 
-            <!-- Sélection du Modèle (Conforme à vos captures d'écran) -->
+            <!-- Modèle -->
             <div>
                 <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Modèle d'IA</label>
                 <select id="model-select" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition cursor-pointer">
-                    <option value="gemini-helium">Gemini Helium (Nouveau · Rapide)</option>
-                    <option value="gemini-4-neon">Gemini 4 Neon (Raisonnement avancé)</option>
-                    <option value="gemini-4-hydrogen" selected>Gemini 4 Hydrogen (Par défaut · Polyvalent)</option>
-                    <option value="gemini-4-carbon">Gemini 4 Carbon (Architecture profonde)</option>
-                    <option value="gemini-4-argon">Gemini 4 Argon (Équilibré haute capacité)</option>
-                    <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash Lite (Ultra-rapide)</option>
-                    <option value="gemini-flash-latest">Gemini Flash Latest (Dernière version)</option>
-                    <option value="gemini-flash-lite-latest">Gemini Flash-Lite Latest</option>
+                    <option value="gemini-1.5-flash" selected>Gemini 1.5 Flash (Recommandé · Rapide)</option>
+                    <option value="gemini-1.5-pro">Gemini 1.5 Pro (Raisonnement profond)</option>
+                    <option value="gemini-helium">Gemini Helium</option>
+                    <option value="gemini-4-neon">Gemini 4 Neon</option>
                 </select>
             </div>
 
-            <!-- Niveau de Réflexion -->
+            <!-- Réflexion -->
             <div>
-                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Réflexion & Stratégie</label>
+                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Niveau de Réflexion</label>
                 <select id="reflection-select" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition cursor-pointer">
                     <option value="eleve" selected>Élevé (Anti-prévisible maximum)</option>
                     <option value="moyen">Moyen (Équilibré)</option>
@@ -112,105 +107,99 @@
                 </select>
             </div>
 
-            <!-- Historique par titre -->
+            <!-- Historique -->
             <div>
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Historique des Chansons</h3>
-                    <button id="clear-history-btn" class="text-xs text-red-400 hover:text-red-300 transition click-effect">Tout effacer</button>
+                    <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Historique</h3>
+                    <button id="clear-history-btn" class="text-xs text-red-400 hover:text-red-300 transition click-effect">Effacer</button>
                 </div>
-                <div id="history-list" class="space-y-2 max-h-[220px] overflow-y-auto pr-1">
-                    <p class="text-xs text-gray-500 italic">Aucune chanson dans l'historique.</p>
+                <div id="history-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <p class="text-xs text-gray-500 italic">Aucune chanson enregistrée.</p>
                 </div>
             </div>
         </div>
 
-        <div class="pt-6 border-t border-dark-border text-xs text-gray-500 text-center mt-6">
-            Music Write Studio • Paramètres actifs
+        <div class="pt-4 border-t border-dark-border text-[11px] text-gray-500 text-center">
+            Music Write • Studio v2.4
         </div>
     </aside>
 
-    <!-- Main Content -->
-    <main class="max-w-4xl mx-auto px-4 py-8 flex-grow w-full">
+    <!-- Main Content Épuré & Professionnel -->
+    <main class="max-w-2xl mx-auto px-4 py-8 sm:py-12 flex-grow w-full space-y-8">
         
-        <!-- Intro Hero -->
-        <div class="text-center mb-10">
-            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-3">Générateur de Chansons Anti-Prévisible</h2>
-            <p class="text-gray-400 text-sm sm:text-base max-w-2xl mx-auto">Conçu pour créer des morceaux uniques, inattendus et taillés pour les boucles dopaminergiques et la viralité. Sortie immédiate au format Suno / Udio.</p>
+        <!-- En-tête de section -->
+        <div class="text-center space-y-2">
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Générateur Anti-Prévisible</h2>
+            <p class="text-gray-400 text-xs sm:text-sm max-w-lg mx-auto">Créez des morceaux originaux, obsédants et taillés pour les boucles dopaminergiques sans aucun cliché.</p>
         </div>
 
-        <!-- Formulaire de Génération -->
-        <div class="bg-dark-card border border-dark-border rounded-2xl p-6 sm:p-8 shadow-xl space-y-6">
+        <!-- Formulaire -->
+        <div class="bg-dark-card border border-dark-border rounded-2xl p-5 sm:p-7 shadow-2xl space-y-6">
             
-            <!-- Demande utilisateur -->
-            <div>
-                <label for="demande-input" class="block text-sm font-semibold text-gray-300 mb-2 flex items-center justify-between">
-                    <span>1. Demande / Thème / Situation de la chanson</span>
-                    <span class="text-xs text-indigo-400 font-normal">Obligatoire</span>
-                </label>
-                <textarea id="demande-input" rows="3" placeholder="Ex: Une rupture amoureuse nocturne en voiture sous la pluie, sentiment de liberté mélancolique..." class="w-full bg-dark-bg border border-dark-border rounded-xl p-4 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition resize-none shadow-inner"></textarea>
+            <!-- Demande / Sujet -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label for="demande-input" class="text-xs font-semibold text-gray-300 uppercase tracking-wider">1. Sujet ou Thème de la Chanson</label>
+                    <span class="text-[11px] text-indigo-400">Requis</span>
+                </div>
+                <textarea id="demande-input" rows="3" placeholder="Ex: Une rupture amoureuse nocturne en voiture sous la pluie, sentiment de liberté mélancolique..." class="w-full bg-dark-bg border border-dark-border rounded-xl p-3.5 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition resize-none"></textarea>
             </div>
 
-            <!-- Grid Tirage & Historique auto -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label for="tirage-input" class="block text-sm font-semibold text-gray-300">2. Tirage Créatif (Aléa / Contrainte)</label>
-                        <button id="generate-tirage-btn" type="button" class="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition click-effect">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                            Générer un tirage
-                        </button>
-                    </div>
-                    <input type="text" id="tirage-input" placeholder="Ex: Utiliser une métaphore spatiale, tonalité mineure, rythme syncopé" class="w-full bg-dark-bg border border-dark-border rounded-xl p-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition shadow-inner">
+            <!-- Tirage Aléatoire -->
+            <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                    <label for="tirage-input" class="text-xs font-semibold text-gray-300 uppercase tracking-wider">2. Tirage Créatif (Aléa / Contrainte)</label>
+                    <button id="generate-tirage-btn" type="button" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1 transition click-effect">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Générer un tirage
+                    </button>
                 </div>
-
-                <div>
-                    <label for="historique-input" class="block text-sm font-semibold text-gray-300 mb-2">3. Historique récent (Anti-redondance)</label>
-                    <input type="text" id="historique-input" placeholder="Titres précédents ou thèmes à éviter..." class="w-full bg-dark-bg border border-dark-border rounded-xl p-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition shadow-inner">
-                </div>
+                <input type="text" id="tirage-input" placeholder="Ex: Utiliser une métaphore spatiale, tonalité mineure, rythme syncopé..." class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition">
             </div>
 
-            <!-- Bouton de Génération avec effets tactiles prononcés -->
-            <button id="generate-btn" class="w-full py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition click-effect flex items-center justify-center space-x-2 cursor-pointer">
+            <!-- Historique Anti-redondance -->
+            <div class="space-y-2">
+                <label for="historique-input" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">3. Historique Récent (Anti-redondance)</label>
+                <input type="text" id="historique-input" placeholder="Titres précédents ou thèmes à éviter automatiquement..." class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition">
+            </div>
+
+            <!-- Bouton d'action principal -->
+            <button id="generate-btn" class="w-full py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition click-effect flex items-center justify-center space-x-2 cursor-pointer">
                 <svg id="generate-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 <svg id="spinner-icon" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                 <span id="generate-btn-text">Générer la Chanson Anti-Prévisible</span>
             </button>
         </div>
 
-        <!-- Zone de Résultat -->
-        <div id="result-container" class="mt-8 hidden bg-dark-card border border-dark-border rounded-2xl p-6 sm:p-8 shadow-xl transition-all duration-300">
-            <div class="flex items-center justify-between pb-4 border-b border-dark-border mb-6">
-                <h3 class="text-lg font-bold text-white flex items-center gap-2">
-                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
+        <!-- Résultat -->
+        <div id="result-container" class="hidden bg-dark-card border border-dark-border rounded-2xl p-5 sm:p-7 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-dark-border">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
                     Résultat Prêt pour Copier-Coller
                 </h3>
-                <div class="flex items-center space-x-3">
-                    <button id="copy-result-btn" class="px-4 py-2 bg-dark-border hover:bg-dark-border/80 text-gray-200 rounded-lg text-sm font-medium transition flex items-center gap-2 click-effect cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-                        <span id="copy-btn-text">Copier Tout</span>
-                    </button>
-                </div>
+                <button id="copy-result-btn" class="px-3 py-1.5 bg-dark-border hover:bg-dark-border/80 text-gray-200 rounded-lg text-xs font-semibold transition flex items-center gap-1.5 click-effect cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                    <span id="copy-btn-text">Copier Tout</span>
+                </button>
             </div>
-
-            <!-- Boîte de code / texte brut -->
-            <pre id="output-box" class="bg-dark-bg border border-dark-border rounded-xl p-4 sm:p-6 text-sm text-gray-200 font-mono-code whitespace-pre-wrap overflow-x-auto leading-relaxed shadow-inner"></pre>
+            <pre id="output-box" class="bg-dark-bg border border-dark-border rounded-xl p-4 text-xs sm:text-sm text-gray-200 font-mono-code whitespace-pre-wrap overflow-x-auto leading-relaxed"></pre>
         </div>
 
     </main>
 
     <!-- Footer -->
     <footer class="border-t border-dark-border py-6 text-center text-xs text-gray-500 mt-12">
-        Music Write Studio • Conçu pour l'excellence créative & la rétention auditive.
+        Music Write Studio • Conçu pour l'excellence créative.
     </footer>
 
-    <!-- Script principal -->
+    <!-- Script Application -->
     <script>
         const STORAGE_KEY_API = 'music_write_gemini_api_key';
         const STORAGE_KEY_HISTORY = 'music_write_history';
         const STORAGE_KEY_MODEL = 'music_write_model';
         const STORAGE_KEY_REF = 'music_write_reflection';
 
-        // Éléments DOM
         const hamburgerBtn = document.getElementById('hamburger-btn');
         const sidebar = document.getElementById('sidebar');
         const sidebarOverlay = document.getElementById('sidebar-overlay');
@@ -219,7 +208,9 @@
         
         const apiKeyInput = document.getElementById('gemini-api-key-input');
         const saveApiKeyBtn = document.getElementById('save-api-key-btn');
-        const apiStatusBadge = document.getElementById('api-status-badge');
+        const apiStatusDot = document.getElementById('api-status-dot');
+        const apiStatusText = document.getElementById('api-status-text');
+        
         const modelSelect = document.getElementById('model-select');
         const reflectionSelect = document.getElementById('reflection-select');
 
@@ -241,7 +232,6 @@
         const historyList = document.getElementById('history-list');
         const clearHistoryBtn = document.getElementById('clear-history-btn');
 
-        // Gestion du Menu Sidebar
         function toggleSidebar() {
             const isOpen = !sidebar.classList.contains('-translate-x-full');
             if (isOpen) {
@@ -258,16 +248,15 @@
         closeSidebarBtn.addEventListener('click', toggleSidebar);
         sidebarOverlay.addEventListener('click', toggleSidebar);
 
-        // Chargement & Sauvegarde Paramètres
         function loadSettings() {
             const key = localStorage.getItem(STORAGE_KEY_API);
             if (key) {
                 apiKeyInput.value = key;
-                apiStatusBadge.textContent = 'API Key configurée';
-                apiStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/25';
+                apiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                apiStatusText.textContent = 'API Active';
             } else {
-                apiStatusBadge.textContent = 'API Key non configurée';
-                apiStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/25';
+                apiStatusDot.className = 'w-2 h-2 rounded-full bg-red-500';
+                apiStatusText.textContent = 'Réglages API';
             }
 
             const savedModel = localStorage.getItem(STORAGE_KEY_MODEL);
@@ -282,49 +271,34 @@
             if (key) {
                 localStorage.setItem(STORAGE_KEY_API, key);
                 loadSettings();
-                alert('Paramètres et Clé API enregistrés avec succès !');
                 toggleSidebar();
             } else {
                 localStorage.removeItem(STORAGE_KEY_API);
                 loadSettings();
-                alert('Clé API supprimée.');
             }
         });
 
-        modelSelect.addEventListener('change', () => {
-            localStorage.setItem(STORAGE_KEY_MODEL, modelSelect.value);
-        });
-
-        reflectionSelect.addEventListener('change', () => {
-            localStorage.setItem(STORAGE_KEY_REF, reflectionSelect.value);
-        });
+        modelSelect.addEventListener('change', () => localStorage.setItem(STORAGE_KEY_MODEL, modelSelect.value));
+        reflectionSelect.addEventListener('change', () => localStorage.setItem(STORAGE_KEY_REF, reflectionSelect.value));
 
         loadSettings();
 
-        // Générateur de Tirage Aléatoire Créatif
         const tiragesAleatoires = [
-            "Tonalité mineure sombre, tempo métronomique lourd, rupture rythmique au milieu du couplet",
+            "Tonalité mineure sombre, tempo métronomique lourd, rupture rythmique au couplet",
             "Métrique asymétrique 7/8, ambiance lo-fi futuriste avec voix chuchotée et saturée",
-            "Contraste extrême entre un couplet acoustique minimaliste et un refrain orchestral explosif",
-            "Utilisation d'une métaphore spatiale et quantique, voix doublée à l'octave inférieure",
-            "Rythme afrobeat syncopé, basse ronde hypnotique, break vocal a cappella inattendu",
-            "Ambiance cyberpunk mélancolique, synthés analogiques vibrants et chœurs spectraux"
+            "Contraste extrême entre couplet acoustique minimaliste et refrain orchestral explosif",
+            "Métaphore spatiale et quantique, voix doublée à l'octave inférieure",
+            "Rythme afrobeat syncopé, basse ronde hypnotique, break vocal a cappella",
+            "Ambiance cyberpunk mélancolique, synthés analogiques et chœurs spectraux"
         ];
 
         generateTirageBtn.addEventListener('click', () => {
             const randomIndex = Math.floor(Math.random() * tiragesAleatoires.length);
             tirageInput.value = tiragesAleatoires[randomIndex];
-            tirageInput.classList.add('border-indigo-500', 'ring-2', 'ring-indigo-500/20');
-            setTimeout(() => tirageInput.classList.remove('border-indigo-500', 'ring-2', 'ring-indigo-500/20'), 600);
         });
 
-        // Historique
         function getHistory() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY)) || [];
-            } catch {
-                return [];
-            }
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY)) || []; } catch { return []; }
         }
 
         function saveHistory(history) {
@@ -335,7 +309,7 @@
         function renderHistory() {
             const history = getHistory();
             if (history.length === 0) {
-                historyList.innerHTML = '<p class="text-xs text-gray-500 italic">Aucune chanson dans l\'historique.</p>';
+                historyList.innerHTML = '<p class="text-xs text-gray-500 italic">Aucune chanson enregistrée.</p>';
                 historiqueInput.value = '';
                 return;
             }
@@ -345,7 +319,7 @@
             history.forEach((item, index) => {
                 recentTitles.push(item.title);
                 const div = document.createElement('div');
-                div.className = 'p-3 bg-dark-bg border border-dark-border rounded-xl hover:border-indigo-500/50 transition cursor-pointer flex items-center justify-between group shadow-sm';
+                div.className = 'p-2.5 bg-dark-bg border border-dark-border rounded-xl hover:border-indigo-500/50 transition cursor-pointer flex items-center justify-between group';
                 div.innerHTML = `
                     <div class="truncate mr-2">
                         <p class="text-xs font-semibold text-gray-200 truncate">${item.title}</p>
@@ -372,43 +346,37 @@
         }
 
         clearHistoryBtn.addEventListener('click', () => {
-            if (confirm('Voulez-vous vraiment effacer tout l\'historique ?')) {
-                localStorage.removeItem(STORAGE_KEY_HISTORY);
-                renderHistory();
-            }
+            localStorage.removeItem(STORAGE_KEY_HISTORY);
+            renderHistory();
         });
 
         renderHistory();
 
-        // Appel API Gemini avec le Prompt Maître Anti-Prévisible (Mapping robuste des modèles)
         generateBtn.addEventListener('click', async () => {
             const apiKey = localStorage.getItem(STORAGE_KEY_API);
             if (!apiKey) {
-                alert('Veuillez configurer votre clé API Gemini dans le menu Paramètres (icône des trois barres en haut à gauche).');
+                alert('Veuillez configurer votre clé API Gemini dans le menu Paramètres (icône hamburger en haut à gauche).');
                 toggleSidebar();
                 return;
             }
 
             const demande = demandeInput.value.trim();
             if (!demande) {
-                alert('Veuillez entrer une demande ou un thème pour la chanson.');
+                alert('Veuillez entrer un sujet ou une demande pour la chanson.');
                 demandeInput.focus();
                 return;
             }
 
-            const tirage = tirageInput.value.trim() || "Style libre, inattendu et percutant";
+            const tirage = tirageInput.value.trim() || "Style libre et inattendu";
             const historique = historiqueInput.value.trim() || "Aucun";
             const selectedModelName = modelSelect.value;
             const reflectionLevel = reflectionSelect.value;
 
-            // Mapping intelligent vers l'endpoint public Gemini v1beta
-            // Par défaut gemini-1.5-flash (le plus rapide et fiable) ou gemini-1.5-pro si réflexion élevée
             let apiModel = 'gemini-1.5-flash';
-            if (selectedModelName.includes('neon') || selectedModelName.includes('carbon') || reflectionLevel === 'eleve') {
+            if (selectedModelName.includes('pro') || reflectionLevel === 'eleve') {
                 apiModel = 'gemini-1.5-pro';
             }
 
-            // Construction du Prompt Maître exact
             const promptMaître = `Tu es auteur-compositeur et producteur. Écris une chanson nouvelle, accrocheuse, qui donne envie de la réécouter, de la partager et de s'abonner. Ta réponse est collée telle quelle dans un générateur musical : personne ne peut te répondre.
 
 <demande>${demande}</demande>
@@ -425,20 +393,17 @@ Niveau de détail attendu :
 
 Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
 
-            // UI Loading state & feedback effects
             generateBtn.disabled = true;
             generateIcon.classList.add('hidden');
             spinnerIcon.classList.remove('hidden');
-            generateBtnText.textContent = `Génération en cours (${selectedModelName})...`;
+            generateBtnText.textContent = 'Génération en cours...';
 
             try {
                 const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${apiModel}:generateContent?key=${apiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        contents: [{
-                            parts: [{ text: promptMaître }]
-                        }],
+                        contents: [{ parts: [{ text: promptMaître }] }],
                         generationConfig: {
                             temperature: reflectionLevel === 'eleve' ? 0.95 : 0.85,
                             maxOutputTokens: 2048
@@ -448,25 +413,21 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
 
                 if (!response.ok) {
                     const errData = await response.json();
-                    throw new Error(errData.error?.message || 'Erreur lors de l\'appel à l\'API Gemini.');
+                    throw new Error(errData.error?.message || 'Erreur API Gemini.');
                 }
 
                 const data = await response.json();
                 const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
-                if (!textResult) {
-                    throw new Error('Réponse vide reçue de Gemini.');
-                }
+                if (!textResult) throw new Error('Réponse vide.');
 
                 outputBox.textContent = textResult.trim();
                 resultContainer.classList.remove('hidden');
                 resultContainer.scrollIntoView({ behavior: 'smooth' });
 
-                // Extraction du titre pour l'historique
                 const titleMatch = textResult.match(/Titre\s*:\s*(.*)/i);
                 const songTitle = titleMatch ? titleMatch[1].trim() : demande.substring(0, 30) + '...';
 
-                // Sauvegarde dans l'historique
                 const history = getHistory();
                 history.push({
                     title: songTitle,
@@ -477,7 +438,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
 
             } catch (error) {
                 console.error(error);
-                alert('Erreur d\'exécution : ' + error.message);
+                alert('Erreur : ' + error.message);
             } finally {
                 generateBtn.disabled = false;
                 generateIcon.classList.remove('hidden');
@@ -486,16 +447,10 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             }
         });
 
-        // Bouton Copier
         copyResultBtn.addEventListener('click', () => {
-            const textToCopy = outputBox.textContent;
-            navigator.clipboard.writeText(textToCopy).then(() => {
+            navigator.clipboard.writeText(outputBox.textContent).then(() => {
                 copyBtnText.textContent = 'Copié !';
-                copyResultBtn.classList.add('bg-emerald-600', 'text-white');
-                setTimeout(() => {
-                    copyBtnText.textContent = 'Copier Tout';
-                    copyResultBtn.classList.remove('bg-emerald-600', 'text-white');
-                }, 2000);
+                setTimeout(() => copyBtnText.textContent = 'Copier Tout', 2000);
             });
         });
     </script>
