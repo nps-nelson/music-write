@@ -42,7 +42,7 @@
     <header class="border-b border-dark-border bg-dark-card/50 backdrop-blur-md sticky top-0 z-40">
         <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
             <div class="flex items-center space-x-3">
-                <button id="hamburger-btn" class="p-2 rounded-lg bg-dark-border/50 hover:bg-dark-border text-gray-200 transition focus:outline-none">
+                <button id="hamburger-btn" class="p-2 rounded-lg bg-dark-border/50 hover:bg-dark-border text-gray-200 transition focus:outline-none transform active:scale-95">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                     </svg>
@@ -53,8 +53,8 @@
                 </div>
             </div>
             <div class="flex items-center space-x-3">
-                <span id="api-status-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20">API Key non configurée</span>
-                <button id="open-settings-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition shadow-lg shadow-indigo-600/20">
+                <span id="api-status-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/25">API Key non configurée</span>
+                <button id="open-settings-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium transition shadow-lg shadow-indigo-600/20 transform active:scale-95">
                     Réglages API
                 </button>
             </div>
@@ -63,7 +63,7 @@
 
     <!-- Sidebar Menu (Drawer) -->
     <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-50 hidden backdrop-blur-sm transition-opacity"></div>
-    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-80 bg-dark-card border-r border-dark-border z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-6">
+    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-80 bg-dark-card border-r border-dark-border z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-6 shadow-2xl">
         <div>
             <div class="flex items-center justify-between pb-6 border-b border-dark-border">
                 <h2 class="text-lg font-bold text-gray-100 flex items-center gap-2">
@@ -79,8 +79,8 @@
             <div class="mt-6">
                 <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Clé API Google Gemini</label>
                 <div class="space-y-2">
-                    <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 font-mono-code">
-                    <button id="save-api-key-btn" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-medium transition">Enregistrer la clé</button>
+                    <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2.5 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 font-mono-code transition">
+                    <button id="save-api-key-btn" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-sm font-medium transition shadow-md shadow-indigo-600/20 transform active:scale-95">Enregistrer la clé</button>
                 </div>
             </div>
 
@@ -88,7 +88,7 @@
             <div class="mt-8">
                 <div class="flex items-center justify-between mb-3">
                     <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Historique des Chansons</h3>
-                    <button id="clear-history-btn" class="text-xs text-red-400 hover:text-red-300">Tout effacer</button>
+                    <button id="clear-history-btn" class="text-xs text-red-400 hover:text-red-300 transition">Tout effacer</button>
                 </div>
                 <div id="history-list" class="space-y-2 max-h-[320px] overflow-y-auto pr-1">
                     <p class="text-xs text-gray-500 italic">Aucune chanson dans l'historique.</p>
@@ -97,7 +97,7 @@
         </div>
 
         <div class="pt-6 border-t border-dark-border text-xs text-gray-500 text-center">
-            Music Write • Propulsé par Gemini 2.5 Flash
+            Music Write • Propulsé par Gemini 1.5 Flash
         </div>
     </aside>
 
@@ -127,7 +127,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <label for="tirage-input" class="block text-sm font-semibold text-gray-300">2. Tirage Créatif (Aléa / Contrainte)</label>
-                        <button id="generate-tirage-btn" type="button" class="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+                        <button id="generate-tirage-btn" type="button" class="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition transform active:scale-95">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
                             Générer un tirage
                         </button>
@@ -142,7 +142,7 @@
             </div>
 
             <!-- Bouton de Génération -->
-            <button id="generate-btn" class="w-full py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition transform active:scale-[0.99] flex items-center justify-center space-x-2">
+            <button id="generate-btn" class="w-full py-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white font-bold rounded-xl shadow-lg shadow-indigo-600/30 transition transform active:scale-[0.99] flex items-center justify-center space-x-2 cursor-pointer">
                 <svg id="generate-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 <svg id="spinner-icon" class="w-5 h-5 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                 <span id="generate-btn-text">Générer la Chanson Anti-Prévisible</span>
@@ -150,14 +150,14 @@
         </div>
 
         <!-- Zone de Résultat -->
-        <div id="result-container" class="mt-8 hidden bg-dark-card border border-dark-border rounded-2xl p-6 sm:p-8 shadow-xl">
+        <div id="result-container" class="mt-8 hidden bg-dark-card border border-dark-border rounded-2xl p-6 sm:p-8 shadow-xl transition-all duration-300">
             <div class="flex items-center justify-between pb-4 border-b border-dark-border mb-6">
                 <h3 class="text-lg font-bold text-white flex items-center gap-2">
                     <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
                     Résultat Prêt pour Copier-Coller
                 </h3>
                 <div class="flex items-center space-x-3">
-                    <button id="copy-result-btn" class="px-4 py-2 bg-dark-border hover:bg-dark-border/80 text-gray-200 rounded-lg text-sm font-medium transition flex items-center gap-2">
+                    <button id="copy-result-btn" class="px-4 py-2 bg-dark-border hover:bg-dark-border/80 text-gray-200 rounded-lg text-sm font-medium transition flex items-center gap-2 transform active:scale-95 cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
                         <span id="copy-btn-text">Copier Tout</span>
                     </button>
@@ -232,10 +232,10 @@
             if (key) {
                 apiKeyInput.value = key;
                 apiStatusBadge.textContent = 'API Key configurée';
-                apiStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                apiStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/25';
             } else {
                 apiStatusBadge.textContent = 'API Key non configurée';
-                apiStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20';
+                apiStatusBadge.className = 'px-3 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/25';
             }
         }
 
@@ -255,7 +255,7 @@
 
         loadApiKey();
 
-        // Générateur de Tirage Aléatoire Aléatoire Créatif
+        // Générateur de Tirage Aléatoire Créatif
         const tiragesAleatoires = [
             "Tonalité mineure sombre, tempo métronomique lourd, rupture rythmique au milieu du couplet",
             "Métrique asymétrique 7/8, ambiance lo-fi futuriste avec voix chuchotée et saturée",
@@ -268,6 +268,9 @@
         generateTirageBtn.addEventListener('click', () => {
             const randomIndex = Math.floor(Math.random() * tiragesAleatoires.length);
             tirageInput.value = tiragesAleatoires[randomIndex];
+            // Petit effet visuel d'activation
+            tirageInput.classList.add('border-indigo-500');
+            setTimeout(() => tirageInput.classList.remove('border-indigo-500'), 600);
         });
 
         // Historique
@@ -287,7 +290,7 @@
         function renderHistory() {
             const history = getHistory();
             if (history.length === 0) {
-                historyList.innerHTML = '<p class="text-xs text-gray-500 italic">Aucune chanson dans l'historique.</p>';
+                historyList.innerHTML = '<p class="text-xs text-gray-500 italic">Aucune chanson dans l\'historique.</p>';
                 historiqueInput.value = '';
                 return;
             }
@@ -333,7 +336,7 @@
 
         renderHistory();
 
-        // Appel API Gemini avec le Prompt Maître Anti-Prévisible
+        // Appel API Gemini avec le Prompt Maître Anti-Prévisible (Corrigé et Robuste)
         generateBtn.addEventListener('click', async () => {
             const apiKey = localStorage.getItem(STORAGE_KEY_API);
             if (!apiKey) {
@@ -369,15 +372,15 @@ Niveau de détail attendu :
 
 Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
 
-            // UI Loading state
+            // UI Loading state & feedback effects
             generateBtn.disabled = true;
             generateIcon.classList.add('hidden');
             spinnerIcon.classList.remove('hidden');
-            generateBtnText.textContent = 'Génération en cours (Silence & Stratégie anti-prévisible)...';
+            generateBtnText.textContent = 'Génération en cours (Stratégie anti-prévisible)...';
 
             try {
-                // Appel REST Gemini 2.5 Flash
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                // Appel REST Gemini 1.5 Flash (Modèle stable et universellement supporté)
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -400,7 +403,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
                 const textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
                 if (!textResult) {
-                    throw5: new Error('Réponse vide reçue de Gemini.');
+                    throw new Error('Réponse vide reçue de Gemini.');
                 }
 
                 outputBox.textContent = textResult.trim();
@@ -422,7 +425,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
 
             } catch (error) {
                 console.error(error);
-                alert('Erreur : ' + error.message);
+                alert('Erreur d\'exécution : ' + error.message);
             } finally {
                 generateBtn.disabled = false;
                 generateIcon.classList.remove('hidden');
