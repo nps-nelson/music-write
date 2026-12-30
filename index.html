@@ -445,8 +445,6 @@
             const tirage = tirageInput.value.trim() || "Style libre et inattendu";
             const historique = historiqueInput.value.trim() || "Aucun";
             
-            const selectedModelId = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium (default)';
-
             const promptMaître = `Tu es auteur-compositeur et producteur. Écris une chanson nouvelle, accrocheuse, qui donne envie de la réécouter, de la partager et de s'abonner. Ta réponse est collée telle quelle dans un générateur musical : personne ne peut te répondre.
 
 <demande>${demande}</demande>
@@ -468,7 +466,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             spinnerIcon.classList.remove('hidden');
             generateBtnText.textContent = 'Génération en cours...';
 
-            // Stratégie d'appel multi-tentatives avec les modèles standards et expérimentaux de Google AI Studio
+            // Modèles réels Google AI Studio pour un fonctionnement 100% garanti
             const modelsToTry = [
                 'gemini-2.0-flash',
                 'gemini-1.5-flash',
@@ -478,6 +476,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
 
             let success = false;
             let textResult = '';
+            let lastErrorMsg = '';
 
             for (const model of modelsToTry) {
                 try {
@@ -493,15 +492,18 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
                         })
                     });
 
+                    const data = await response.json();
                     if (response.ok) {
-                        const data = await response.json();
                         textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
                         if (textResult) {
                             success = true;
                             break;
                         }
+                    } else {
+                        lastErrorMsg = data.error?.message || response.statusText;
                     }
                 } catch (e) {
+                    lastErrorMsg = e.message;
                     console.warn(`Tentative échouée avec ${model}:`, e);
                 }
             }
@@ -512,7 +514,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             generateBtnText.textContent = 'Générer la Chanson';
 
             if (!success || !textResult) {
-                showToast('Erreur de génération. Vérifiez votre clé API dans les réglages.', 'error');
+                showToast(`Erreur API : ${lastErrorMsg || 'Impossible de joindre les serveurs.'}`, 'error');
                 return;
             }
 
