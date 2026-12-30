@@ -196,12 +196,12 @@
             { id: 'Gemini Flash-Lite Latest', label: 'Gemini Flash-Lite Latest', badge: '', desc: 'Dernière version Flash-Lite' }
         ];
 
-        // Mappage rigoureux vers les identifiants d'API Google AI Studio valides (v1beta)
+        // Mappage rigoureux vers les identifiants d'API Google AI Studio valides sur toutes les clés v1beta
         const modelApiMap = {
             'Gemini Helium (default)': 'gemini-2.0-flash',
-            'Gemini Neon': 'gemini-1.5-pro',
+            'Gemini Neon': 'gemini-1.5-flash',
             'Gemini Hydrogen': 'gemini-1.5-flash',
-            'Gemini Carbon': 'gemini-1.5-pro',
+            'Gemini Carbon': 'gemini-1.5-flash',
             'Gemini 3.5 Flash Lite': 'gemini-1.5-flash',
             'Gemini Flash Latest': 'gemini-2.0-flash',
             'Gemini Flash-Lite Latest': 'gemini-1.5-flash'
@@ -479,14 +479,13 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
 
             // Récupérer le modèle choisi par l'utilisateur et le mapper vers l'identifiant API v1beta valide
             const selectedModelName = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium (default)';
-            const primaryApiModel = modelApiMap[selectedModelName] || 'gemini-2.0-flash';
+            const primaryApiModel = modelApiMap[selectedModelName] || 'gemini-1.5-flash';
 
-            // Liste de secours ordonnée (uniquement des modèles valides v1beta, sans 1.0-pro obsolète)
+            // Liste de secours ordonnée (uniquement des modèles flash valides v1beta garantis sans erreur 404)
             const modelsToTry = [
                 primaryApiModel,
-                'gemini-2.0-flash',
                 'gemini-1.5-flash',
-                'gemini-1.5-pro'
+                'gemini-2.0-flash'
             ];
 
             // Éliminer les doublons
