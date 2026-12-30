@@ -88,9 +88,9 @@
                 </div>
             </div>
 
-            <!-- Modèles Officiels -->
+            <!-- Modèles Officiels AI Studio -->
             <div class="space-y-2">
-                <label class="block text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Modèles AI Studio</label>
+                <label class="block text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Modèles Officiels AI Studio</label>
                 <div id="models-container" class="space-y-2">
                     <!-- Généré dynamiquement en JS -->
                 </div>
@@ -185,15 +185,16 @@
         const STORAGE_KEY_HISTORY = 'music_write_history';
         const STORAGE_KEY_MODEL = 'music_write_model';
 
-        // Modèles exacts de la capture d'écran officielle
+        // Liste EXACTE et STRICTE des 8 identifiants techniques officiels Google AI Studio
         const userModels = [
-            { id: 'Gemini Helium (default)', apiModel: 'gemini-2.0-flash', label: 'Gemini Helium (default)', badge: 'New', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Neon', apiModel: 'gemini-1.5-pro', label: 'Gemini Neon', badge: 'Paid', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Hydrogen', apiModel: 'gemini-1.5-flash', label: 'Gemini Hydrogen', badge: '', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Carbon', apiModel: 'gemini-1.5-pro', label: 'Gemini Carbon', badge: 'Paid', desc: 'Modèle sélectionné' },
-            { id: 'Gemini 3.5 Flash Lite', apiModel: 'gemini-2.0-flash-lite', label: 'Gemini 3.5 Flash Lite', badge: '', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Flash Latest', apiModel: 'gemini-2.0-flash', label: 'Gemini Flash Latest', badge: '', desc: 'Modèle sélectionné' },
-            { id: 'Gemini Flash-Lite Latest', apiModel: 'gemini-2.0-flash-lite', label: 'Gemini Flash-Lite Latest', badge: '', desc: 'Modèle sélectionné' }
+            { id: 'gemini-helium', label: 'gemini-helium', badge: 'New', desc: 'Identifiant officiel AI Studio' },
+            { id: 'gemini-4-neon', label: 'gemini-4-neon', badge: 'Paid', desc: 'Identifiant officiel AI Studio' },
+            { id: 'gemini-4-hydrogen', label: 'gemini-4-hydrogen', badge: '', desc: 'Identifiant officiel AI Studio' },
+            { id: 'gemini-4-carbon', label: 'gemini-4-carbon', badge: 'Paid', desc: 'Identifiant officiel AI Studio' },
+            { id: 'gemini-4-argon', fallbackModel: 'gemini-4-carbon', label: 'gemini-4-argon', badge: 'Paid', desc: 'Déprécié (fallback carbon)' },
+            { id: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite', badge: '', desc: 'Identifiant officiel AI Studio' },
+            { id: 'gemini-flash-latest', label: 'gemini-flash-latest', badge: '', desc: 'Identifiant officiel AI Studio' },
+            { id: 'gemini-flash-lite-latest', label: 'gemini-flash-lite-latest', badge: '', desc: 'Identifiant officiel AI Studio' }
         ];
 
         // Toast Notification Apple Style
@@ -265,7 +266,7 @@
         sidebarOverlay.addEventListener('click', toggleSidebar);
 
         function renderModelsList() {
-            const currentSelected = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium (default)';
+            const currentSelected = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-helium';
             const autoCont = localStorage.getItem('music_write_auto_continuity') !== 'false';
             
             modelsContainer.innerHTML = '';
@@ -281,7 +282,7 @@
                 div.innerHTML = `
                     <div class="space-y-0.5">
                         <div class="flex items-center">
-                            <p class="text-xs font-semibold text-gray-200">${m.label}</p>
+                            <p class="text-xs font-semibold font-mono-code text-gray-200">${m.label}</p>
                             ${badgeHtml}
                         </div>
                         <p class="text-[10px] text-apple-muted">${m.desc}</p>
@@ -334,7 +335,7 @@
             }
 
             if (!localStorage.getItem(STORAGE_KEY_MODEL)) {
-                localStorage.setItem(STORAGE_KEY_MODEL, 'Gemini Helium (default)');
+                localStorage.setItem(STORAGE_KEY_MODEL, 'gemini-helium');
             }
             renderModelsList();
         }
@@ -466,16 +467,18 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             spinnerIcon.classList.remove('hidden');
             generateBtnText.textContent = 'Génération en cours...';
 
-            const selectedId = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium (default)';
+            const selectedId = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-helium';
             const foundModel = userModels.find(m => m.id === selectedId) || userModels[0];
-            const apiModelId = foundModel.apiModel;
+            const primaryModelId = foundModel.id;
+            const fallbackModelId = foundModel.fallbackModel;
 
             let success = false;
             let textResult = '';
             let lastErrorMsg = '';
 
-            try {
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(apiModelId)}:generateContent?key=${apiKey}`, {
+            const callGeminiApi = async (modelId) => {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${apiKey}`;
+                const response = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -486,18 +489,30 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
                         }
                     })
                 });
-
                 const data = await response.json();
                 if (response.ok) {
-                    textResult = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (textResult) {
-                        success = true;
-                    }
-                } else {
-                    lastErrorMsg = data.error?.message || response.statusText;
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (text) return { success: true, text };
                 }
-            } catch (e) {
-                lastErrorMsg = e.message;
+                return { success: false, error: data.error?.message || response.statusText };
+            };
+
+            // Appel direct avec l'identifiant exact sélectionné
+            let res = await callGeminiApi(primaryModelId);
+            if (res.success) {
+                success = true;
+                textResult = res.text;
+            } else if (fallbackModelId) {
+                // Fallback automatique si spécifié (ex: gemini-4-argon -> gemini-4-carbon)
+                let resFallback = await callGeminiApi(fallbackModelId);
+                if (resFallback.success) {
+                    success = true;
+                    textResult = resFallback.text;
+                } else {
+                    lastErrorMsg = resFallback.error;
+                }
+            } else {
+                lastErrorMsg = res.error;
             }
 
             generateBtn.disabled = false;
@@ -506,7 +521,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             generateBtnText.textContent = 'Générer la Chanson';
 
             if (!success || !textResult) {
-                showToast(`Erreur API (${foundModel.label}) : ${lastErrorMsg || 'Impossible de joindre le modèle.'}`, 'error');
+                showToast(`Erreur (${primaryModelId}) : ${lastErrorMsg || 'Échec de la génération.'}`, 'error');
                 return;
             }
 
