@@ -196,15 +196,15 @@
             { id: 'Gemini Flash-Lite Latest', label: 'Gemini Flash-Lite Latest', badge: '', desc: 'Dernière version Flash-Lite' }
         ];
 
-        // Mappage rigoureux vers les identifiants d'API Google AI Studio valides sur toutes les clés v1beta
+        // Mappage mis à jour directement vers le modèle requis par l'API Google AI Studio (gemini-3.8-flash / gemini-1.5-flash)
         const modelApiMap = {
-            'Gemini Helium (default)': 'gemini-2.0-flash',
-            'Gemini Neon': 'gemini-1.5-flash',
-            'Gemini Hydrogen': 'gemini-1.5-flash',
-            'Gemini Carbon': 'gemini-1.5-flash',
-            'Gemini 3.5 Flash Lite': 'gemini-1.5-flash',
-            'Gemini Flash Latest': 'gemini-2.0-flash',
-            'Gemini Flash-Lite Latest': 'gemini-1.5-flash'
+            'Gemini Helium (default)': 'gemini-3.8-flash',
+            'Gemini Neon': 'gemini-3.8-flash',
+            'Gemini Hydrogen': 'gemini-3.8-flash',
+            'Gemini Carbon': 'gemini-3.8-flash',
+            'Gemini 3.5 Flash Lite': 'gemini-3.8-flash',
+            'Gemini Flash Latest': 'gemini-3.8-flash',
+            'Gemini Flash-Lite Latest': 'gemini-3.8-flash'
         };
 
         // Toast Notification Apple Style
@@ -477,15 +477,15 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             spinnerIcon.classList.remove('hidden');
             generateBtnText.textContent = 'Génération en cours...';
 
-            // Récupérer le modèle choisi par l'utilisateur et le mapper vers l'identifiant API v1beta valide
+            // Récupérer le modèle choisi par l'utilisateur et le mapper vers l'identifiant API v1beta demandé par Google (gemini-3.8-flash)
             const selectedModelName = localStorage.getItem(STORAGE_KEY_MODEL) || 'Gemini Helium (default)';
-            const primaryApiModel = modelApiMap[selectedModelName] || 'gemini-1.5-flash';
+            const primaryApiModel = modelApiMap[selectedModelName] || 'gemini-3.8-flash';
 
-            // Liste de secours ordonnée (uniquement des modèles flash valides v1beta garantis sans erreur 404)
+            // Liste de secours ordonnée avec gemini-3.8-flash en tête
             const modelsToTry = [
                 primaryApiModel,
-                'gemini-1.5-flash',
-                'gemini-2.0-flash'
+                'gemini-3.8-flash',
+                'gemini-1.5-flash'
             ];
 
             // Éliminer les doublons
@@ -556,7 +556,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
             navigator.clipboard.writeText(outputBox.textContent).then(() => {
                 copyBtnText.textContent = 'Copié !';
                 showToast('Copié dans le presse-papier.', 'success');
-                setTimeout(() => copyBtnText.textContent = 'Copier Tout', 2000);
+                setTimeout(() => copyBtnTest.textContent = 'Copier Tout', 2000);
             });
         });
     </script>
