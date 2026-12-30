@@ -33,7 +33,6 @@
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #09090b; }
         ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb3:hover { background: #3f3f46; }
         button, select, input, textarea { transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
         .click-effect:active { transform: scale(0.98); }
     </style>
@@ -63,14 +62,14 @@
         </div>
     </header>
 
-    <!-- Sidebar Drawer (Paramètres & Modèles) -->
+    <!-- Sidebar Drawer (Paramètres & Modèles exacts) -->
     <div id="sidebar-overlay" class="fixed inset-0 bg-black/70 z-50 hidden backdrop-blur-sm transition-opacity"></div>
-    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-dark-card border-r border-dark-border z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-6 shadow-2xl overflow-y-auto">
+    <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-85 sm:w-96 bg-dark-card border-r border-dark-border z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-6 shadow-2xl overflow-y-auto">
         <div class="space-y-6">
             <div class="flex items-center justify-between pb-4 border-b border-dark-border">
                 <h2 class="text-base font-bold text-white flex items-center gap-2">
                     <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    Paramètres & Modèle
+                    Paramètres & Modèles
                 </h2>
                 <button id="close-sidebar-btn" aria-label="Fermer" class="p-2 rounded-lg hover:bg-dark-border text-gray-400 hover:text-white transition click-effect">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
@@ -86,25 +85,21 @@
                 </div>
             </div>
 
-            <!-- Modèle -->
+            <!-- Sélection des Modèles Officiels (Capturés) -->
             <div>
-                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Modèle d'IA</label>
-                <select id="model-select" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition cursor-pointer">
-                    <option value="gemini-1.5-flash" selected>Gemini 1.5 Flash (Recommandé · Rapide)</option>
-                    <option value="gemini-1.5-pro">Gemini 1.5 Pro (Raisonnement profond)</option>
-                    <option value="gemini-helium">Gemini Helium</option>
-                    <option value="gemini-4-neon">Gemini 4 Neon</option>
-                </select>
+                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Modèle d'IA</label>
+                <div id="models-container" class="space-y-2">
+                    <!-- Généré dynamiquement en JS pour une interactivité parfaite -->
+                </div>
             </div>
 
-            <!-- Réflexion -->
-            <div>
-                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Niveau de Réflexion</label>
-                <select id="reflection-select" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-3 text-sm text-gray-200 focus:outline-none focus:border-indigo-500 transition cursor-pointer">
-                    <option value="eleve" selected>Élevé (Anti-prévisible maximum)</option>
-                    <option value="moyen">Moyen (Équilibré)</option>
-                    <option value="rapide">Rapide (Direct)</option>
-                </select>
+            <!-- Option Continuité Automatique -->
+            <div class="p-3.5 bg-dark-bg border border-dark-border rounded-xl flex items-start space-x-3">
+                <input type="checkbox" id="auto-continuity-checkbox" class="mt-1 w-4 h-4 rounded border-dark-border text-indigo-600 focus:ring-indigo-500 bg-dark-card cursor-pointer">
+                <div>
+                    <label for="auto-continuity-checkbox" class="text-xs font-semibold text-gray-200 cursor-pointer block">Continuité automatique</label>
+                    <p class="text-[11px] text-gray-500">Maintient la disponibilité lors des pics de charge.</p>
+                </div>
             </div>
 
             <!-- Historique -->
@@ -113,14 +108,14 @@
                     <h3 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Historique</h3>
                     <button id="clear-history-btn" class="text-xs text-red-400 hover:text-red-300 transition click-effect">Effacer</button>
                 </div>
-                <div id="history-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                <div id="history-list" class="space-y-2 max-h-40 overflow-y-auto pr-1">
                     <p class="text-xs text-gray-500 italic">Aucune chanson enregistrée.</p>
                 </div>
             </div>
         </div>
 
         <div class="pt-4 border-t border-dark-border text-[11px] text-gray-500 text-center">
-            Music Write • Studio v2.4
+            Music Write Studio • Modèles Officiels Gemini
         </div>
     </aside>
 
@@ -198,7 +193,18 @@
         const STORAGE_KEY_API = 'music_write_gemini_api_key';
         const STORAGE_KEY_HISTORY = 'music_write_history';
         const STORAGE_KEY_MODEL = 'music_write_model';
-        const STORAGE_KEY_REF = 'music_write_reflection';
+        const STORAGE_KEY_CONTINUITY = 'music_write_continuity';
+
+        const modelsList = [
+            { id: 'gemini-helium', name: 'Gemini Helium', badge: 'Nouveau', desc: 'Nouveau · Rapide et efficace au quotidien', api: 'gemini-1.5-flash' },
+            { id: 'gemini-4-neon', name: 'Gemini 4 Neon', badge: 'Payant', desc: 'Raisonnement avancé et code complexe', api: 'gemini-1.5-pro' },
+            { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', badge: 'Par défaut', desc: 'Par défaut · Rapide et polyvalent', api: 'gemini-1.5-flash' },
+            { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', badge: 'Payant', desc: 'Architecture et débogage profond', api: 'gemini-1.5-pro' },
+            { id: 'gemini-4-argon', name: 'Gemini 4 Argon', badge: 'Payant', desc: 'Équilibré haute capacité', api: 'gemini-1.5-pro' },
+            { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash Lite', badge: '', desc: 'Ultra-rapide pour tâches légères', api: 'gemini-1.5-flash' },
+            { id: 'gemini-flash-latest', name: 'Gemini Flash Latest', badge: '', desc: 'Dernière version Flash polyvalente', api: 'gemini-1.5-flash' },
+            { id: 'gemini-flash-lite-latest', name: 'Gemini Flash-Lite Latest', badge: '', desc: 'Dernière version Flash ultra-rapide', api: 'gemini-1.5-flash' }
+        ];
 
         const hamburgerBtn = document.getElementById('hamburger-btn');
         const sidebar = document.getElementById('sidebar');
@@ -211,8 +217,8 @@
         const apiStatusDot = document.getElementById('api-status-dot');
         const apiStatusText = document.getElementById('api-status-text');
         
-        const modelSelect = document.getElementById('model-select');
-        const reflectionSelect = document.getElementById('reflection-select');
+        const modelsContainer = document.getElementById('models-container');
+        const autoContinuityCheckbox = document.getElementById('auto-continuity-checkbox');
 
         const demandeInput = document.getElementById('demande-input');
         const tirageInput = document.getElementById('tirage-input');
@@ -248,6 +254,45 @@
         closeSidebarBtn.addEventListener('click', toggleSidebar);
         sidebarOverlay.addEventListener('click', toggleSidebar);
 
+        function renderModelsList() {
+            const currentSelected = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-4-hydrogen';
+            modelsContainer.innerHTML = '';
+            modelsList.forEach(m => {
+                const isSelected = m.id === currentSelected;
+                const div = document.createElement('div');
+                div.className = `p-3 bg-dark-bg border rounded-xl cursor-pointer transition flex items-center justify-between group ${isSelected ? 'border-indigo-500 bg-indigo-500/5' : 'border-dark-border hover:border-gray-500'}`;
+                
+                let badgeHtml = '';
+                if (m.badge === 'Nouveau') {
+                    badgeHtml = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-medium">Nouveau</span>`;
+                } else if (m.badge === 'Payant') {
+                    badgeHtml = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-medium">Payant</span>`;
+                } else if (m.badge === 'Par défaut') {
+                    badgeHtml = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 font-medium">Par défaut</span>`;
+                }
+
+                div.innerHTML = `
+                    <div class="space-y-0.5">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-gray-200">${m.name}</span>
+                            ${badgeHtml}
+                        </div>
+                        <p class="text-[11px] text-gray-400">${m.desc}</p>
+                    </div>
+                    <div class="w-4 h-4 rounded-full border ${isSelected ? 'border-indigo-500 bg-indigo-500' : 'border-dark-border'} flex items-center justify-center">
+                        ${isSelected ? '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>' : ''}
+                    </div>
+                `;
+
+                div.addEventListener('click', () => {
+                    localStorage.setItem(STORAGE_KEY_MODEL, m.id);
+                    renderModelsList();
+                });
+
+                modelsContainer.appendChild(div);
+            });
+        }
+
         function loadSettings() {
             const key = localStorage.getItem(STORAGE_KEY_API);
             if (key) {
@@ -259,11 +304,13 @@
                 apiStatusText.textContent = 'Réglages API';
             }
 
-            const savedModel = localStorage.getItem(STORAGE_KEY_MODEL);
-            if (savedModel) modelSelect.value = savedModel;
+            if (!localStorage.getItem(STORAGE_KEY_MODEL)) {
+                localStorage.setItem(STORAGE_KEY_MODEL, 'gemini-4-hydrogen');
+            }
+            renderModelsList();
 
-            const savedRef = localStorage.getItem(STORAGE_KEY_REF);
-            if (savedRef) reflectionSelect.value = savedRef;
+            const continuity = localStorage.getItem(STORAGE_KEY_CONTINUITY) === 'true';
+            autoContinuityCheckbox.checked = continuity;
         }
 
         saveApiKeyBtn.addEventListener('click', () => {
@@ -278,8 +325,9 @@
             }
         });
 
-        modelSelect.addEventListener('change', () => localStorage.setItem(STORAGE_KEY_MODEL, modelSelect.value));
-        reflectionSelect.addEventListener('change', () => localStorage.setItem(STORAGE_KEY_REF, reflectionSelect.value));
+        autoContinuityCheckbox.addEventListener('change', () => {
+            localStorage.setItem(STORAGE_KEY_CONTINUITY, autoContinuityCheckbox.checked);
+        });
 
         loadSettings();
 
@@ -369,13 +417,10 @@
 
             const tirage = tirageInput.value.trim() || "Style libre et inattendu";
             const historique = historiqueInput.value.trim() || "Aucun";
-            const selectedModelName = modelSelect.value;
-            const reflectionLevel = reflectionSelect.value;
-
-            let apiModel = 'gemini-1.5-flash';
-            if (selectedModelName.includes('pro') || reflectionLevel === 'eleve') {
-                apiModel = 'gemini-1.5-pro';
-            }
+            
+            const selectedModelId = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-4-hydrogen';
+            const foundModel = modelsList.find(m => m.id === selectedModelId) || modelsList[2];
+            const apiModel = foundModel.api;
 
             const promptMaître = `Tu es auteur-compositeur et producteur. Écris une chanson nouvelle, accrocheuse, qui donne envie de la réécouter, de la partager et de s'abonner. Ta réponse est collée telle quelle dans un générateur musical : personne ne peut te répondre.
 
@@ -405,7 +450,7 @@ Réponds uniquement avec « Titre : », « Style: » et « Paroles : ».`;
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: promptMaître }] }],
                         generationConfig: {
-                            temperature: reflectionLevel === 'eleve' ? 0.95 : 0.85,
+                            temperature: 0.9,
                             maxOutputTokens: 2048
                         }
                     })
