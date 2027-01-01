@@ -32,12 +32,12 @@
     <style>
         body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
         .font-mono-code { font-family: 'JetBrains Mono', monospace; }
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: #000000; }
         ::-webkit-scrollbar-thumb { background: #333336; border-radius: 9999px; }
-        button, select, input, textarea { transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+        button, select, input, textarea { transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
         .click-effect:active { transform: scale(0.97); }
-        .glass-panel { background: rgba(22, 22, 24, 0.75); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+        .glass-panel { background: rgba(22, 22, 24, 0.85); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); }
     </style>
 </head>
 <body class="bg-apple-bg text-apple-text min-h-screen flex flex-col justify-between selection:bg-blue-500 selection:text-white">
@@ -47,63 +47,64 @@
 
     <!-- Header Apple Style -->
     <header class="border-b border-apple-border/60 bg-apple-card/60 backdrop-blur-xl sticky top-0 z-40">
-        <div class="max-w-3xl mx-auto px-6 h-14 flex items-center justify-between">
+        <div class="max-w-2xl mx-auto px-6 h-14 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <button id="hamburger-btn" aria-label="Menu" class="p-2 rounded-xl bg-apple-border/40 hover:bg-apple-border/80 text-apple-text transition click-effect cursor-pointer">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 </button>
                 <div class="flex items-center space-x-2">
-                    <div class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
+                    <div id="header-status-dot" class="w-2 h-2 rounded-full bg-red-500"></div>
                     <span class="text-sm font-semibold tracking-tight text-white">Music Write</span>
                 </div>
             </div>
-            <div>
-                <button id="open-settings-btn" class="flex items-center space-x-2 px-3 py-1.5 rounded-full bg-apple-border/40 hover:bg-apple-border text-xs font-medium text-gray-200 transition border border-apple-border/50 click-effect cursor-pointer">
-                    <span id="api-status-dot" class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                    <span id="api-status-text">Réglages API</span>
+            <div class="flex items-center space-x-2">
+                <button id="open-library-btn" class="p-2 rounded-xl bg-apple-border/40 hover:bg-apple-border text-xs text-gray-200 transition click-effect cursor-pointer flex items-center gap-1.5" title="Bibliothèque">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    <span class="hidden sm:inline">Bibliothèque</span>
+                </button>
+                <button id="open-models-btn" class="px-3 py-1.5 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 text-xs font-medium transition border border-blue-500/30 click-effect cursor-pointer flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+                    <span id="active-model-label">Modèle & Token</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Sidebar Drawer (Apple Sheet Style) -->
+    <!-- Sidebar Drawer (Modèles, Token & Connexion) -->
     <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-50 hidden backdrop-blur-md transition-opacity duration-300"></div>
     <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-80 sm:w-96 bg-apple-card border-r border-apple-border z-50 transform -translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between p-6 shadow-2xl overflow-y-auto">
         <div class="space-y-6">
             <div class="flex items-center justify-between pb-4 border-b border-apple-border">
-                <h2 class="text-sm font-semibold text-white tracking-wide">Modèle & Réglages</h2>
+                <div class="flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <h2 class="text-sm font-semibold text-white tracking-wide">Configuration & Modèle</h2>
+                </div>
                 <button id="close-sidebar-btn" aria-label="Fermer" class="p-1.5 rounded-full hover:bg-apple-border text-apple-muted hover:text-white transition click-effect cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
             </div>
 
-            <!-- Clé API Gemini -->
-            <div class="space-y-2">
-                <label class="block text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Clé API Google Gemini</label>
-                <div class="space-y-2">
-                    <input type="password" id="gemini-api-key-input" placeholder="AIzaSy..." class="w-full bg-black border border-apple-border rounded-xl px-3.5 py-2.5 text-xs text-gray-200 focus:outline-none focus:border-blue-500 font-mono-code transition">
-                    <button id="save-api-key-btn" class="w-full py-2.5 bg-white hover:bg-gray-200 text-black rounded-xl text-xs font-semibold transition click-effect cursor-pointer">Enregistrer la clé</button>
-                </div>
-            </div>
-
-            <!-- Modèles Officiels AI Studio -->
-            <div class="space-y-2">
-                <label class="block text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Modèles Officiels AI Studio</label>
-                <div id="models-container" class="space-y-2">
-                    <!-- Généré dynamiquement en JS -->
-                </div>
-            </div>
-
-            <!-- Historique -->
-            <div class="space-y-2">
+            <!-- Écran Token & Connexion -->
+            <div class="space-y-3 p-4 bg-black/40 border border-apple-border rounded-2xl">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Historique des Chansons</h3>
-                    <button id="clear-history-btn" class="text-[11px] text-red-400 hover:text-red-300 transition click-effect cursor-pointer">Effacer</button>
+                    <span class="text-xs font-semibold text-gray-200">État de la Connexion</span>
+                    <span id="token-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-red-500/20 text-red-400 border border-red-500/30">Déconnecté</span>
                 </div>
-                <div id="history-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-                    <p class="text-xs text-apple-muted italic">Aucun historique.</p>
+                <div class="space-y-2">
+                    <label class="block text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Token API Gemini</label>
+                    <input type="password" id="gemini-api-key-input" placeholder="Collez votre clé AIzaSy ici..." class="w-full bg-black border border-apple-border rounded-xl px-3 py-2 text-xs text-gray-200 focus:outline-none focus:border-blue-500 font-mono-code transition">
+                    <div class="flex items-center gap-2 pt-1">
+                        <button id="save-api-key-btn" class="flex-1 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-semibold transition click-effect cursor-pointer">Se connecter</button>
+                        <button id="logout-api-key-btn" class="px-3 py-2 bg-apple-border/50 hover:bg-red-500/20 hover:text-red-400 hover:border-red-500/30 text-apple-muted rounded-xl text-xs font-medium transition click-effect cursor-pointer">Déconnexion</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Choix des 8 Modèles Officiels AI Studio -->
+            <div class="space-y-2">
+                <label class="block text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Modèle Actif</label>
+                <div id="models-container" class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+                    <!-- Généré dynamiquement en JS -->
                 </div>
             </div>
         </div>
@@ -113,85 +114,126 @@
         </div>
     </aside>
 
-    <!-- Main Content Apple Style -->
-    <main class="max-w-xl mx-auto px-4 py-10 sm:py-16 flex-grow w-full space-y-8">
-        
-        <!-- Titre -->
-        <div class="text-center space-y-2">
-            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Music Write</h1>
-            <p class="text-apple-muted text-xs sm:text-sm">Générez des chansons anti-prévisibles prêtes pour Suno et Udio.</p>
+    <!-- Drawer Bibliothèque (Historique) -->
+    <div id="library-overlay" class="fixed inset-0 bg-black/60 z-50 hidden backdrop-blur-md transition-opacity duration-300"></div>
+    <aside id="library-drawer" class="fixed top-0 right-0 bottom-0 w-80 sm:w-96 bg-apple-card border-l border-apple-border z-50 transform translate-x-full transition-transform duration-300 ease-out flex flex-col justify-between p-6 shadow-2xl overflow-y-auto">
+        <div class="space-y-6">
+            <div class="flex items-center justify-between pb-4 border-b border-apple-border">
+                <div class="flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    <h2 class="text-sm font-semibold text-white tracking-wide">Bibliothèque de Chansons</h2>
+                </div>
+                <button id="close-library-btn" aria-label="Fermer" class="p-1.5 rounded-full hover:bg-apple-border text-apple-muted hover:text-white transition click-effect cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <div class="flex items-center justify-between">
+                <span class="text-xs text-apple-muted">Morceaux enregistrés</span>
+                <button id="clear-history-btn" class="text-xs text-red-400 hover:text-red-300 transition click-effect cursor-pointer">Tout effacer</button>
+            </div>
+
+            <div id="history-list" class="space-y-2 max-h-[calc(100vh-220px)] overflow-y-auto pr-1">
+                <p class="text-xs text-apple-muted italic text-center py-10">Aucun morceau dans la bibliothèque.</p>
+            </div>
         </div>
 
-        <!-- Formulaire Carte -->
-        <div class="glass-panel border border-apple-border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <div class="pt-4 border-t border-apple-border text-[10px] text-apple-muted text-center">
+            Sauvegarde locale active
+        </div>
+    </aside>
+
+    <!-- Main Content Apple Style -->
+    <main class="max-w-xl mx-auto px-4 py-8 sm:py-12 flex-grow w-full space-y-6">
+        
+        <!-- En-tête épuré -->
+        <div class="text-center space-y-1">
+            <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white">Studio de Création</h1>
+            <p class="text-apple-muted text-xs">Générez des morceaux anti-prévisibles avec les standards Apple.</p>
+        </div>
+
+        <!-- Formulaire Carte Unifié (Actions regroupées proprement) -->
+        <div class="glass-panel border border-apple-border rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
             
-            <!-- Sujet -->
+            <!-- Sujet (Icône explicite) -->
             <div class="space-y-2">
                 <div class="flex items-center justify-between">
-                    <label for="demande-input" class="text-xs font-semibold text-gray-300 tracking-wide">1. Sujet ou Thème de la Chanson</label>
+                    <label for="demande-input" class="text-xs font-semibold text-gray-200 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Sujet & Thème Principal
+                    </label>
                     <span class="text-[10px] text-blue-400 font-medium">Requis</span>
                 </div>
-                <textarea id="demande-input" rows="3" placeholder="Ex: Une course-poursuite nocturne sous la pluie, sentiment de liberté et de danger..." class="w-full bg-black/60 border border-apple-border rounded-2xl p-3.5 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-blue-500 transition resize-none placeholder:text-apple-muted"></textarea>
+                <textarea id="demande-input" rows="3" placeholder="Décrivez l'univers, l'histoire ou l'émotion du morceau..." class="w-full bg-black/60 border border-apple-border rounded-2xl p-3.5 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-blue-500 transition resize-none placeholder:text-apple-muted"></textarea>
             </div>
 
-            <!-- Tirage Aléatoire -->
-            <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                    <label for="tirage-input" class="text-xs font-semibold text-gray-300 tracking-wide">2. Tirage Aléatoire (Contrainte)</label>
-                    <button id="generate-tirage-btn" type="button" class="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1 transition click-effect cursor-pointer">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                        Générer
-                    </button>
+            <!-- Zone groupée : Tirage aléatoire & Historique récent -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Tirage -->
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <label for="tirage-input" class="text-xs font-semibold text-gray-300 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                            Tirage Aléatoire
+                        </label>
+                        <button id="generate-tirage-btn" type="button" class="text-[11px] text-purple-400 hover:text-purple-300 font-medium transition click-effect cursor-pointer">Générer</button>
+                    </div>
+                    <input type="text" id="tirage-input" placeholder="Contrainte créative..." class="w-full bg-black/60 border border-apple-border rounded-xl px-3 py-2.5 text-xs text-gray-200 focus:outline-none focus:border-blue-500 transition placeholder:text-apple-muted font-mono-code">
                 </div>
-                <input type="text" id="tirage-input" placeholder="Ex: Métaphore spatiale, tempo syncopé, voix saturée..." class="w-full bg-black/60 border border-apple-border rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-blue-500 transition placeholder:text-apple-muted">
-            </div>
 
-            <!-- Historique Auto -->
-            <div class="space-y-2">
-                <label for="historique-input" class="block text-xs font-semibold text-gray-300 tracking-wide">3. Historique Récent (Anti-redondance)</label>
-                <input type="text" id="historique-input" placeholder="Titres précédents..." class="w-full bg-black/60 border border-apple-border rounded-2xl px-3.5 py-3 text-xs sm:text-sm text-gray-200 focus:outline-none focus:border-blue-500 transition placeholder:text-apple-muted">
+                <!-- Historique Anti-redondance -->
+                <div class="space-y-1.5">
+                    <label for="historique-input" class="text-xs font-semibold text-gray-300 flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Anti-Redondance
+                    </label>
+                    <input type="text" id="historique-input" placeholder="Morceaux récents..." class="w-full bg-black/60 border border-apple-border rounded-xl px-3 py-2.5 text-xs text-gray-200 focus:outline-none focus:border-blue-500 transition placeholder:text-apple-muted font-mono-code" readonly>
+                </div>
             </div>
 
             <!-- Bouton Principal Apple -->
-            <button id="generate-btn" class="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm rounded-2xl shadow-lg shadow-blue-600/20 transition click-effect flex items-center justify-center space-x-2 cursor-pointer">
+            <button id="generate-btn" class="w-full py-3.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs sm:text-sm rounded-2xl shadow-lg shadow-blue-600/20 transition click-effect flex items-center justify-center space-x-2 cursor-pointer pt-3.5">
                 <svg id="generate-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 <svg id="spinner-icon" class="w-4 h-4 animate-spin hidden" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                <span id="generate-btn-text">Générer la Chanson</span>
+                <span id="generate-btn-text">Générer le Morceau</span>
             </button>
         </div>
 
         <!-- Résultat Structuré -->
-        <div id="result-container" class="hidden glass-panel border border-apple-border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+        <div id="result-container" class="hidden glass-panel border border-apple-border rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5">
             <div class="flex items-center justify-between pb-3 border-b border-apple-border">
-                <h3 class="text-xs font-bold text-white uppercase tracking-wider">Résultat Prêt</h3>
-                <button id="copy-result-btn" type="button" aria-label="Copier tout" title="Copier tout" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 text-blue-400 hover:bg-white/10 transition click-effect cursor-pointer"><svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                    <h3 class="text-xs font-bold text-white uppercase tracking-wider">Morceau Généré</h3>
+                </div>
+                <button id="copy-result-btn" type="button" aria-label="Copier tout" title="Copier tout" class="w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 text-blue-400 hover:bg-white/10 transition click-effect cursor-pointer"><svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
             </div>
 
             <!-- Carte Titre -->
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Titre</span>
-                    <button id="copy-title-btn" type="button" aria-label="Copier le titre" title="Copier le titre" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 text-blue-400 hover:bg-white/10 transition click-effect cursor-pointer"><svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
+                    <button id="copy-title-btn" type="button" aria-label="Copier le titre" title="Copier le titre" class="w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 text-blue-400 hover:bg-white/10 transition click-effect cursor-pointer"><svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
                 </div>
-                <div id="card-title" class="bg-black/80 border border-apple-border rounded-2xl p-4 text-sm font-semibold text-white font-mono-code"></div>
+                <div id="card-title" class="bg-black/80 border border-apple-border rounded-2xl p-3.5 text-xs sm:text-sm font-semibold text-white font-mono-code"></div>
             </div>
 
             <!-- Carte Style -->
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Style (Suno / Udio tags)</span>
-                    <button id="copy-style-btn" type="button" aria-label="Copier le style" title="Copier le style" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 text-blue-400 hover:bg-white/10 transition click-effect cursor-pointer"><svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
+                    <button id="copy-style-btn" type="button" aria-label="Copier le style" title="Copier le style" class="w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 text-blue-400 hover:bg-white/10 transition click-effect cursor-pointer"><svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
                 </div>
-                <div id="card-style" class="bg-black/80 border border-apple-border rounded-2xl p-4 text-xs text-gray-200 font-mono-code whitespace-pre-wrap leading-relaxed"></div>
+                <div id="card-style" class="bg-black/80 border border-apple-border rounded-2xl p-3.5 text-xs text-gray-200 font-mono-code whitespace-pre-wrap leading-relaxed"></div>
             </div>
 
             <!-- Carte Paroles -->
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-semibold text-apple-muted uppercase tracking-wider">Paroles & Structure</span>
-                    <button id="copy-lyrics-btn" type="button" aria-label="Copier les paroles" title="Copier les paroles" class="w-9 h-9 flex items-center justify-center rounded-xl bg-white/5 text-blue-400 hover:bg-white/10 transition click-effect cursor-pointer"><svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
+                    <button id="copy-lyrics-btn" type="button" aria-label="Copier les paroles" title="Copier les paroles" class="w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 text-blue-400 hover:bg-white/10 transition click-effect cursor-pointer"><svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>
                 </div>
-                <div id="card-lyrics" class="bg-black/80 border border-apple-border rounded-2xl p-4 text-xs text-gray-200 font-mono-code whitespace-pre-wrap leading-relaxed max-h-96 overflow-y-auto"></div>
+                <div id="card-lyrics" class="bg-black/80 border border-apple-border rounded-2xl p-3.5 text-xs text-gray-200 font-mono-code whitespace-pre-wrap leading-relaxed max-h-80 overflow-y-auto"></div>
             </div>
 
             <textarea id="raw-output-hidden" class="hidden"></textarea>
@@ -210,7 +252,6 @@
         const STORAGE_KEY_HISTORY = 'music_write_history';
         const STORAGE_KEY_MODEL = 'music_write_model';
 
-        // Liste EXACTE et STRICTE des 8 identifiants techniques officiels Google AI Studio
         const userModels = [
             { id: 'gemini-helium', label: 'gemini-helium', badge: 'New', desc: 'Identifiant officiel AI Studio' },
             { id: 'gemini-4-neon', label: 'gemini-4-neon', badge: 'Paid', desc: 'Identifiant officiel AI Studio' },
@@ -222,7 +263,6 @@
             { id: 'gemini-flash-lite-latest', label: 'gemini-flash-lite-latest', badge: '', desc: 'Identifiant officiel AI Studio' }
         ];
 
-        // Toast Notification Apple Style
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -244,15 +284,24 @@
         }
 
         const hamburgerBtn = document.getElementById('hamburger-btn');
+        const openModelsBtn = document.getElementById('open-models-btn');
+        const openLibraryBtn = document.getElementById('open-library-btn');
+        
         const sidebar = document.getElementById('sidebar');
         const sidebarOverlay = document.getElementById('sidebar-overlay');
         const closeSidebarBtn = document.getElementById('close-sidebar-btn');
-        const openSettingsBtn = document.getElementById('open-settings-btn');
+
+        const libraryDrawer = document.getElementById('library-drawer');
+        const libraryOverlay = document.getElementById('library-overlay');
+        const closeLibraryBtn = document.getElementById('close-library-btn');
         
         const apiKeyInput = document.getElementById('gemini-api-key-input');
         const saveApiKeyBtn = document.getElementById('save-api-key-btn');
-        const apiStatusDot = document.getElementById('api-status-dot');
-        const apiStatusText = document.getElementById('api-status-text');
+        const logoutApiKeyBtn = document.getElementById('logout-api-key-btn');
+        
+        const headerStatusDot = document.getElementById('header-status-dot');
+        const tokenStatusBadge = document.getElementById('token-status-badge');
+        const activeModelLabel = document.getElementById('active-model-label');
         
         const modelsContainer = document.getElementById('models-container');
 
@@ -280,35 +329,55 @@
         const historyList = document.getElementById('history-list');
         const clearHistoryBtn = document.getElementById('clear-history-btn');
 
-        function toggleSidebar() {
-            const isOpen = !sidebar.classList.contains('-translate-x-full');
-            if (isOpen) {
+        function toggleSidebar(open = null) {
+            const isOpen = open !== null ? open : sidebar.classList.contains('-translate-x-full');
+            if (!isOpen) {
                 sidebar.classList.add('-translate-x-full');
                 sidebarOverlay.classList.add('hidden');
             } else {
                 sidebar.classList.remove('-translate-x-full');
                 sidebarOverlay.classList.remove('hidden');
+                libraryDrawer.classList.add('translate-x-full');
+                libraryOverlay.classList.add('hidden');
             }
         }
 
-        hamburgerBtn.addEventListener('click', toggleSidebar);
-        openSettingsBtn.addEventListener('click', toggleSidebar);
-        closeSidebarBtn.addEventListener('click', toggleSidebar);
-        sidebarOverlay.addEventListener('click', toggleSidebar);
+        function toggleLibrary(open = null) {
+            const isOpen = open !== null ? open : libraryDrawer.classList.contains('translate-x-full');
+            if (!isOpen) {
+                libraryDrawer.classList.add('translate-x-full');
+                libraryOverlay.classList.add('hidden');
+            } else {
+                libraryDrawer.classList.remove('translate-x-full');
+                libraryOverlay.classList.remove('hidden');
+                sidebar.classList.add('-translate-x-full');
+                sidebarOverlay.classList.add('hidden');
+            }
+        }
+
+        hamburgerBtn.addEventListener('click', () => toggleSidebar());
+        openModelsBtn.addEventListener('click', () => toggleSidebar(true));
+        closeSidebarBtn.addEventListener('click', () => toggleSidebar(false));
+        sidebarOverlay.addEventListener('click', () => toggleSidebar(false));
+
+        openLibraryBtn.addEventListener('click', () => toggleLibrary(true));
+        closeLibraryBtn.addEventListener('click', () => toggleLibrary(false));
+        libraryOverlay.addEventListener('click', () => toggleLibrary(false));
 
         function renderModelsList() {
             const currentSelected = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-helium';
-            const autoCont = localStorage.getItem('music_write_auto_continuity') !== 'false';
-            
+            const found = userModels.find(m => m.id === currentSelected) || userModels[0];
+            activeModelLabel.textContent = found.label;
+
             modelsContainer.innerHTML = '';
             userModels.forEach(m => {
                 const isSelected = m.id === currentSelected;
                 const div = document.createElement('div');
-                div.className = `p-3 bg-black/40 border rounded-2xl cursor-pointer transition flex items-center justify-between ${isSelected ? 'border-blue-500 bg-blue-500/10' : 'border-apple-border hover:border-gray-500'}`;
+                div.className = `p-2.5 bg-black/40 border rounded-xl cursor-pointer transition flex items-center justify-between ${isSelected ? 'border-blue-500 bg-blue-500/10' : 'border-apple-border hover:border-gray-500'}`;
                 
                 let badgeHtml = '';
-                if (m.badge === 'New') badgeHtml = '<span class="text-[10px] text-emerald-400 font-medium ml-1.5">· New</span>';
-                if (m.badge === 'Paid') badgeHtml = '<span class="text-[10px] text-amber-400 font-medium ml-1.5">· Paid</span>';
+                if (m.badge === 'New') badgeHtml = '<span class="text-[9px] text-emerald-400 font-medium ml-1">· New</span>';
+                if (m.badge === 'Paid') badgeHtml = '<span class="text-[9px] text-amber-400 font-medium ml-1">· Paid</span>';
 
                 div.innerHTML = `
                     <div class="space-y-0.5">
@@ -316,9 +385,8 @@
                             <p class="text-xs font-semibold font-mono-code text-gray-200">${m.label}</p>
                             ${badgeHtml}
                         </div>
-                        <p class="text-[10px] text-apple-muted">${m.desc}</p>
                     </div>
-                    <div class="w-4 h-4 rounded-full border ${isSelected ? 'border-blue-500 bg-blue-500' : 'border-apple-border'} flex items-center justify-center">
+                    <div class="w-3.5 h-3.5 rounded-full border ${isSelected ? 'border-blue-500 bg-blue-500' : 'border-apple-border'} flex items-center justify-center">
                         ${isSelected ? '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>' : ''}
                     </div>
                 `;
@@ -326,43 +394,25 @@
                 div.addEventListener('click', () => {
                     localStorage.setItem(STORAGE_KEY_MODEL, m.id);
                     renderModelsList();
-                    showToast(`Modèle sélectionné : ${m.label}`, 'success');
+                    showToast(`Modèle actif : ${m.label}`, 'success');
                 });
 
                 modelsContainer.appendChild(div);
             });
-
-            // Continuité automatique
-            const autoDiv = document.createElement('div');
-            autoDiv.className = 'mt-3 p-3 bg-black/40 border border-apple-border rounded-2xl flex items-center justify-between cursor-pointer hover:border-gray-500 transition';
-            autoDiv.innerHTML = `
-                <div class="space-y-0.5 mr-3">
-                    <p class="text-xs font-semibold text-gray-200">Continuité automatique</p>
-                    <p class="text-[10px] text-apple-muted">Réessaie si le serveur est chargé et termine les chansons coupées.</p>
-                </div>
-                <input type="checkbox" id="auto-continuity-checkbox" ${autoCont ? 'checked' : ''} class="w-4 h-4 accent-blue-500 rounded cursor-pointer">
-            `;
-            autoDiv.addEventListener('click', (e) => {
-                if (e.target.tagName !== 'INPUT') {
-                    const cb = document.getElementById('auto-continuity-checkbox');
-                    cb.checked = !cb.checked;
-                    localStorage.setItem('music_write_auto_continuity', cb.checked);
-                } else {
-                    localStorage.setItem('music_write_auto_continuity', e.target.checked);
-                }
-            });
-            modelsContainer.appendChild(autoDiv);
         }
 
         function loadSettings() {
             const key = localStorage.getItem(STORAGE_KEY_API);
             if (key) {
                 apiKeyInput.value = key;
-                apiStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-                apiStatusText.textContent = 'API Active';
+                headerStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                tokenStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+                tokenStatusBadge.textContent = 'Connecté';
             } else {
-                apiStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-red-500';
-                apiStatusText.textContent = 'Réglages API';
+                apiKeyInput.value = '';
+                headerStatusDot.className = 'w-2 h-2 rounded-full bg-red-500';
+                tokenStatusBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-red-500/20 text-red-400 border border-red-500/30';
+                tokenStatusBadge.textContent = 'Déconnecté';
             }
 
             if (!localStorage.getItem(STORAGE_KEY_MODEL)) {
@@ -376,13 +426,18 @@
             if (key) {
                 localStorage.setItem(STORAGE_KEY_API, key);
                 loadSettings();
-                toggleSidebar();
-                showToast('Clé API enregistrée avec succès.', 'success');
+                toggleSidebar(false);
+                showToast('Token enregistré et connecté avec succès.', 'success');
             } else {
-                localStorage.removeItem(STORAGE_KEY_API);
-                loadSettings();
-                showToast('Clé API supprimée.', 'error');
+                showToast('Veuillez entrer un token valide.', 'error');
             }
+        });
+
+        logoutApiKeyBtn.addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY_API);
+            apiKeyInput.value = '';
+            loadSettings();
+            showToast('Déconnexion réussie.', 'info');
         });
 
         loadSettings();
@@ -414,8 +469,8 @@
         function renderHistory() {
             const history = getHistory();
             if (history.length === 0) {
-                historyList.innerHTML = '<p class="text-xs text-apple-muted italic">Aucun historique.</p>';
-                historiqueInput.value = '';
+                historyList.innerHTML = '<p class="text-xs text-apple-muted italic text-center py-10">Aucun morceau dans la bibliothèque.</p>';
+                historiqueInput.value = 'Aucun morceau récent';
                 return;
             }
 
@@ -424,7 +479,7 @@
             history.forEach((item, index) => {
                 recentTitles.push(item.title);
                 const div = document.createElement('div');
-                div.className = 'p-2.5 bg-black/40 border border-apple-border rounded-xl hover:border-blue-500/50 transition cursor-pointer flex items-center justify-between group';
+                div.className = 'p-3 bg-black/40 border border-apple-border rounded-xl hover:border-blue-500/50 transition cursor-pointer flex items-center justify-between group';
                 div.innerHTML = `
                     <div class="truncate mr-2">
                         <p class="text-xs font-semibold text-gray-200 truncate">${item.title}</p>
@@ -436,7 +491,7 @@
                     parseAndDisplayResult(item.content);
                     resultContainer.classList.remove('hidden');
                     resultContainer.scrollIntoView({ behavior: 'smooth' });
-                    toggleSidebar();
+                    toggleLibrary(false);
                 });
                 historyList.appendChild(div);
             });
@@ -448,18 +503,17 @@
             const history = getHistory();
             history.splice(index, 1);
             saveHistory(history);
-            showToast('Élément supprimé de l’historique.', 'success');
+            showToast('Morceau supprimé de la bibliothèque.', 'success');
         }
 
         clearHistoryBtn.addEventListener('click', () => {
             localStorage.removeItem(STORAGE_KEY_HISTORY);
             renderHistory();
-            showToast('Historique effacé.', 'success');
+            showToast('Bibliothèque vidée.', 'success');
         });
 
         renderHistory();
 
-        // Retire le Markdown qui casserait la lecture des sorties
         function cleanOutput(text) {
             let t = text.replace(/^[ \t]*```.*$/gm, '').replace(/\*\*/g, '');
             ['Titre', 'Style', 'Paroles'].forEach(label => {
@@ -504,27 +558,24 @@
             }
         }
 
-        // Génère, puis fait continuer le modèle tant que la chanson est coupée
-        async function generateSong(modelId, apiKey, prompt, autoCont) {
+        async function generateSong(modelId, apiKey, prompt) {
             const contents = [{ role: 'user', parts: [{ text: prompt }] }];
-            let res = await callGemini(modelId, apiKey, contents, autoCont);
+            let res = await callGemini(modelId, apiKey, contents, true);
             if (!res.success) return res;
             let full = res.text;
-            for (let i = 0; autoCont && i < 3 && !/\[End\]/i.test(full); i++) {
+            for (let i = 0; i < 3 && !/\[End\]/i.test(full); i++) {
                 contents.push({ role: 'model', parts: res.parts });
                 contents.push({ role: 'user', parts: [{ text: "Continue exactement à partir du dernier caractère écrit, sans rien répéter ni commenter, et termine par [End]." }] });
-                res = await callGemini(modelId, apiKey, contents, autoCont);
+                res = await callGemini(modelId, apiKey, contents, true);
                 if (!res.success) break;
                 full += res.text;
             }
-            if (!/\[End\]/i.test(full)) showToast('Attention : la chanson semble incomplète.', 'error');
             return { success: true, text: full };
         }
 
         function parseAndDisplayResult(rawText) {
             rawOutputHidden.value = rawText;
 
-            // Extraction robuste par expressions régulières
             let titre = "Sans Titre";
             let style = "Style non spécifié";
             let paroles = rawText;
@@ -538,9 +589,6 @@
             const parolesMatch = rawText.match(/Paroles\s*:\s*([\s\S]*)/i);
             if (parolesMatch) {
                 paroles = parolesMatch[1].trim();
-            } else {
-                // Fallback si le tag "Paroles :" n'est pas strict mais que le texte est là
-                paroles = rawText;
             }
 
             cardTitle.textContent = titre;
@@ -551,14 +599,14 @@
         generateBtn.addEventListener('click', async () => {
             const apiKey = localStorage.getItem(STORAGE_KEY_API);
             if (!apiKey) {
-                showToast('Veuillez configurer votre clé API Gemini.', 'error');
-                toggleSidebar();
+                showToast('Veuillez configurer votre Token API dans le menu Modèles.', 'error');
+                toggleSidebar(true);
                 return;
             }
 
             const demande = demandeInput.value.trim();
             if (!demande) {
-                showToast('Veuillez entrer un sujet ou une demande.', 'error');
+                showToast('Veuillez entrer un sujet.', 'error');
                 demandeInput.focus();
                 return;
             }
@@ -566,7 +614,6 @@
             const tirage = tirageInput.value.trim() || "Style libre et inattendu";
             const historique = historiqueInput.value.trim() || "Aucun";
             
-            // PROMPT MAÎTRE
             const promptMaître = `<role>
 Tu es auteur-compositeur et producteur. Tu crées des
 chansons originales qu'on a envie de réécouter, de
@@ -644,26 +691,25 @@ retour voulu, la forme demandée est respectée.`;
             generateBtn.disabled = true;
             generateIcon.classList.add('hidden');
             spinnerIcon.classList.remove('hidden');
-            generateBtnText.textContent = 'Génération en cours...';
+            generateBtnText.textContent = 'Génération...';
 
             const selectedId = localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-helium';
             const foundModel = userModels.find(m => m.id === selectedId) || userModels[0];
             const primaryModelId = foundModel.id;
             const fallbackModelId = foundModel.fallbackModel;
-            const autoCont = localStorage.getItem('music_write_auto_continuity') !== 'false';
 
-            let res = await generateSong(primaryModelId, apiKey, promptMaître, autoCont);
+            let res = await generateSong(primaryModelId, apiKey, promptMaître);
             if (!res.success && fallbackModelId) {
-                res = await generateSong(fallbackModelId, apiKey, promptMaître, autoCont);
+                res = await generateSong(fallbackModelId, apiKey, promptMaître);
             }
 
             generateBtn.disabled = false;
             generateIcon.classList.remove('hidden');
             spinnerIcon.classList.add('hidden');
-            generateBtnText.textContent = 'Générer la Chanson';
+            generateBtnText.textContent = 'Générer le Morceau';
 
             if (!res.success) {
-                showToast(`Erreur (${primaryModelId}) : ${res.error || 'Échec de la génération.'}`, 'error');
+                showToast(`Erreur : ${res.error || 'Échec de la génération.'}`, 'error');
                 return;
             }
 
@@ -676,16 +722,15 @@ retour voulu, la forme demandée est respectée.`;
             const songTitle = titleMatch ? titleMatch[1].trim() : demande.substring(0, 30) + '...';
 
             const history = getHistory();
-            history.push({
+            history.unshift({
                 title: songTitle,
                 content: cleanResult,
                 date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
             });
             saveHistory(history);
-            showToast('Chanson générée avec succès !', 'success');
+            showToast('Morceau généré et sauvegardé !', 'success');
         });
 
-        // Copie fiable, même quand le fichier est ouvert en content:// sur Android
         function copyFallback(text) {
             const area = document.createElement('textarea');
             area.value = text;
@@ -716,7 +761,7 @@ retour voulu, la forme demandée est respectée.`;
             const icon = button.innerHTML;
             button.addEventListener('click', async () => {
                 if (!await copyText(getText())) {
-                    showToast('Copie impossible : sélectionne le texte à la main.', 'error');
+                    showToast('Copie impossible.', 'error');
                     return;
                 }
                 button.innerHTML = CHECK_ICON;
