@@ -241,7 +241,9 @@
             if (type === 'error') bgClass = 'bg-red-950/90 border-red-500/50 text-red-200';
 
             toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl text-xs font-medium flex items-center justify-between space-x-3 transition-all duration-300 transform translate-y-[-10px] opacity-0 ${bgClass}`;
-            toast.innerHTML = `<span>${message}</span>`;
+            const span = document.createElement('span');
+            span.textContent = message;
+            toast.appendChild(span);
             
             container.appendChild(toast);
             setTimeout(() => toast.classList.remove('translate-y-[-10px]', 'opacity-0'), 10);
@@ -420,6 +422,8 @@
         }
 
         function saveHistory(history) {
+            // Limiter l'historique à 50 morceaux pour éviter la saturation du localStorage
+            if (history.length > 50) history = history.slice(0, 50);
             localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
             renderHistory();
         }
@@ -435,13 +439,29 @@
             history.forEach((item, index) => {
                 const div = document.createElement('div');
                 div.className = 'p-3 bg-black/40 border border-apple-border rounded-xl hover:border-blue-500/50 transition cursor-pointer flex items-center justify-between group';
-                div.innerHTML = `
-                    <div class="truncate mr-2">
-                        <p class="text-xs font-semibold text-gray-200 truncate">${item.title}</p>
-                        <p class="text-[10px] text-apple-muted">${item.date}</p>
-                    </div>
-                    <button class="text-xs text-red-400 hover:text-red-300 opacity-0 group-hover:opacity-100 transition click-effect cursor-pointer" onclick="event.stopPropagation(); deleteHistoryItem(${index})">Suppr</button>
-                `;
+                
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'truncate mr-2';
+                const titleP = document.createElement('p');
+                titleP.className = 'text-xs font-semibold text-gray-200 truncate';
+                titleP.textContent = item.title;
+                const dateP = document.createElement('p');
+                dateP.className = 'text-[10px] text-apple-muted';
+                dateP.textContent = item.date;
+                infoDiv.appendChild(titleP);
+                infoDiv.appendChild(dateP);
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'text-xs text-red-400 hover:text-red-300 opacity-0 group-hover:opacity-100 transition click-effect cursor-pointer';
+                delBtn.textContent = 'Suppr';
+                delBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteHistoryItem(index);
+                });
+
+                div.appendChild(infoDiv);
+                div.appendChild(delBtn);
+
                 div.addEventListener('click', () => {
                     parseAndDisplayResult(item.content);
                     resultContainer.classList.remove('hidden');
@@ -483,12 +503,15 @@
         const wait = ms => new Promise(r => setTimeout(r, ms));
 
         async function callGemini(modelId, apiKey, contents, retry) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${apiKey}`;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
             for (let essai = 0; ; essai++) {
                 try {
                     const response = await fetch(url, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'x-goog-api-key': apiKey
+                        },
                         body: JSON.stringify({ contents, generationConfig: { temperature: 0.9, maxOutputTokens: 16384 } })
                     });
                     const data = await response.json();
@@ -520,7 +543,10 @@
                 contents.push({ role: 'model', parts: res.parts });
                 contents.push({ role: 'user', parts: [{ text: "Continue exactement à partir du dernier caractère écrit, sans rien répéter ni commenter, et termine par [End]." }] });
                 res = await callGemini(modelId, apiKey, contents, true);
-                if (!res.success) break;
+                if (!res.success) {
+                    showToast('Attention : continuation interrompue, morceau partiel.', 'error');
+                    break;
+                }
                 full += res.text;
             }
             return { success: true, text: full };
@@ -674,7 +700,7 @@ retour voulu, la forme demandée est respectée.`;
             history.unshift({
                 title: songTitle,
                 content: cleanResult,
-                date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                date: new Date().toLocaleDateString('fr-FR') + ' ' + new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
             });
             saveHistory(history);
             showToast('Morceau généré et sauvegardé !', 'success');
